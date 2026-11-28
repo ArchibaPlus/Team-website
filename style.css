@@ -28,8 +28,25 @@
 .skyline{display:none;position:fixed;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(#3866e5 0%,#76b4f7 39%,#c6c2ed 67%,#f8c5d3 100%)}
 .has-world .skyline{display:block}
 .skyline>*{position:absolute;left:0;right:0;background-repeat:repeat-x;image-rendering:pixelated}
-.clouds{top:calc(2% - var(--descent,0)*9%);height:42%;background-image:url(assets/clouds.png);background-size:auto 100%;background-position:calc(50% + var(--descent,0)*24px) top}
-.distant-roofs,.near-roofs{background-size:auto 100%;background-position:center top}
-.distant-roofs{top:41%;height:118%;background-image:url(assets/skyline-far.png);transform:translateY(calc(var(--skyline-progress,0)*-21svh))}
-.near-roofs{top:53%;height:94%;background-image:url(assets/skyline-near.png);transform:translateY(calc(var(--skyline-progress,0)*-38svh))}
+.skyline>*{top:calc(var(--start) + var(--track-y,0dvh)*var(--share));background-position:calc(50% + var(--track-x,0px)*var(--share)) top}
+.clouds{--start:2dvh;--share:.05;height:42%;background-image:url(assets/clouds.png);background-size:auto 100%}
+.distant-roofs{
+    bottom:0;
+    /* The rooftop travels at most 14.33 units across a view at least 8.7
+       units high (< 165dvh). Reserve the full travel at this layer's depth
+       so its last texture row stays offscreen without scaling during scroll. */
+    background-size:auto max(var(--roof-size),calc(100dvh - var(--start) + 165dvh*var(--share) + 2px));
+}
+.distant-roofs{--start:41dvh;--share:.14;--roof-size:118dvh;background-image:url(assets/skyline-far.png)}
+.near-roofs{
+    --share:.32;
+    --block-height:46dvh;
+    /* Pan at middle distance, but keep the kerb vertically tied to the street. */
+    top:calc(52dvh - var(--block-height) + var(--street-track-y,0dvh));
+    bottom:0;
+    background-image:url(assets/skyline-near.png);
+    background-size:auto var(--block-height);
+}
+/* Continue the illustrated kerb behind the 3D street, including subpixel joins. */
+.near-roofs::after{content:"";position:absolute;inset:calc(var(--block-height) - 1px) 0 0;background:#646375}
 .has-world::after{content:"";position:fixed;inset:0;background:url(assets/grain.png) repeat;opacity:.48;pointer-events:none;z-index:2}

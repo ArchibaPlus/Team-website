@@ -264,16 +264,13 @@
     canvas.addEventListener('click',event=>pick(event)?.userData.activate());
     canvas.addEventListener('pointermove',event=>canvas.style.cursor=pick(event)?'pointer':'default');
 
+    const roofAnchor = new T.Vector3();
+    const streetAnchor = new T.Vector3();
     let queued=false;
     function draw(){
         queued=false;
         const maxScroll=Math.max(1,document.documentElement.scrollHeight-innerHeight);
         const progress=T.MathUtils.clamp(scrollY/maxScroll,0,1);
-        // The distant roofs move less than the neighbouring blocks during the descent.
-        document.documentElement.style.setProperty('--descent',progress.toFixed(4));
-        // Delay the skyline rise until the approach to the street.
-        const skylineProgress = progress ** 4;
-        document.documentElement.style.setProperty('--skyline-progress', skylineProgress.toFixed(4));
         const aspect=innerWidth/innerHeight;
         // Follow the opposing brackets of the two games, then settle at cat height.
         const stops=[
@@ -286,13 +283,27 @@
         const a=stops[Math.max(0,end-1)], b=stops[end];
         const t=b===a?0:(progress-a[0])/(b[0]-a[0]);
         const mix=i=>T.MathUtils.lerp(a[i],b[i],t);
+        const aimX = mix(1);
+        const aimY = mix(2);
         const half=Math.max(mix(5),4.95/aspect);
         camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;
         camera.updateProjectionMatrix();
-        camera.position.set(mix(1)+mix(3),mix(2)+mix(4),22);
-        camera.lookAt(mix(1),mix(2),2.7);
+        camera.position.set(aimX+mix(3),aimY+mix(4),22);
+        camera.lookAt(aimX,aimY,2.7);
         // Back up along the same orthographic sightline so the near plane includes the road.
         camera.translateZ(90);
+        camera.updateMatrixWorld();
+        // The initial rooftop focus starts at screen centre. Its projected
+        // displacement includes the camera's pitch, horizontal pan and zoom.
+        roofAnchor.set(stops[0][1], stops[0][2], 2.7).project(camera);
+        const style = document.documentElement.style;
+        style.setProperty('--track-x', `${roofAnchor.x * innerWidth / 2}px`);
+        style.setProperty('--track-y', `${-roofAnchor.y * 50}dvh`);
+        // Frame the middle block from its pavement at the final camera stop.
+        // Projecting that stop also accounts for the wider view on tall phones.
+        const street = stops[stops.length - 1];
+        streetAnchor.set(street[1], street[2], 2.7).project(camera);
+        style.setProperty('--street-track-y', `${-streetAnchor.y * 50}dvh`);
         renderer.render(scene,camera);
         document.body.classList.toggle('has-world', !textMode);
     }
