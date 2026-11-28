@@ -5,16 +5,16 @@
     const canvas = document.querySelector('#district');
     let renderer;
     try {
-        renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'low-power' });
+        renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
     } catch {
         return; // The illustrated floors and their accessible controls still work.
     }
 
     const scene = new T.Scene();
-    scene.background = new T.Color(0x14172b);
+    renderer.setClearColor(0, 0);
     scene.fog = new T.FogExp2(0x28263d, 0.008);
     const camera = new T.OrthographicCamera(-10, 10, 10, -10, 0.1, 160);
-    scene.add(new T.HemisphereLight(0xd2d4ff, 0x88748d, 0.92));
+    scene.add(new T.HemisphereLight(0xe0eaff, 0xab91ac, 1.18));
     const sun = new T.DirectionalLight(0xffca98, 1.25);
     sun.position.set(-12, 28, 16);
     scene.add(sun);
@@ -87,12 +87,6 @@
     cable([-3.9,16.8,2.65],[-1,14.9,3.4],[3.9,16.25,2.75]);
     cable([-4,12.6,3],[-2,10.3,3.55],[3.8,11.6,2.9]);
     cable([-4,6.5,3],[-.8,5.1,3.7],[4,6.3,2.83]);
-    const stars=[];
-    for(let i=0;i<500;i++) stars.push((random()-.5)*150,random()*60-15,-25-random()*35);
-    const starGeometry=new T.BufferGeometry();
-    starGeometry.setAttribute('position',new T.Float32BufferAttribute(stars,3));
-    scene.add(new T.Points(starGeometry,new T.PointsMaterial({color:0xafa2ab,size:.065})));
-
     const panels=[];
     function sign(title,x,y,z,w,h,ink,subtitle='',detail='') {
         const surface=document.createElement('canvas');
@@ -222,6 +216,8 @@
         queued=false;
         const maxScroll=Math.max(1,document.documentElement.scrollHeight-innerHeight);
         const progress=T.MathUtils.clamp(scrollY/maxScroll,0,1);
+        // The distant roofs move less than the neighbouring blocks during the descent.
+        document.documentElement.style.setProperty('--descent',progress.toFixed(4));
         const aspect=innerWidth/innerHeight;
         // Follow the opposing brackets of the two games, then settle at cat height.
         const stops=[
