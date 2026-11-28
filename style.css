@@ -40,13 +40,25 @@
 .distant-roofs{--start:41dvh;--share:.14;--roof-size:118dvh;background-image:url(assets/skyline-far.png)}
 .near-roofs{
     --share:.32;
-    --block-height:46dvh;
+    --block-height:71dvh;
     /* Pan at middle distance, but keep the kerb vertically tied to the street. */
-    top:calc(52dvh - var(--block-height) + var(--street-track-y,0dvh));
+    /* The sloping kerb crosses the new texture at about 88% of its height. */
+    top:calc(50dvh - var(--block-height)*.88 + var(--street-track-y,0dvh));
     bottom:0;
     background-image:url(assets/skyline-near.png);
     background-size:auto var(--block-height);
 }
 /* Continue the illustrated kerb behind the 3D street, including subpixel joins. */
-.near-roofs::after{content:"";position:absolute;inset:calc(var(--block-height) - 1px) 0 0;background:#646375}
+.near-roofs::after{content:"";position:absolute;inset:calc(var(--block-height) - 1px) 0 0;background:#5e5b70}
 .has-world::after{content:"";position:fixed;inset:0;background:url(assets/grain.png) repeat;opacity:.48;pointer-events:none;z-index:2}
+
+#night-mode{margin-left:12px;border:1px solid #756b75;background:#211f2be8;color:#f0dfc6;padding:6px 10px;font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}
+#night-mode[aria-pressed="true"]{color:#ffdc98;border-color:#c3a56c;background:#332e42}
+#night-mode:focus-visible,#reading-mode:focus-visible{outline:2px solid #ffce96;outline-offset:2px}
+:root[data-theme="night"] .skyline{background:linear-gradient(#0c122b,#252b52 47%,#5b516e 83%,#856778)}
+:root[data-theme="night"] .clouds{filter:brightness(.43) saturate(.65)}
+:root[data-theme="night"] .distant-roofs{background-image:url(assets/skyline-far-night.png)}
+:root[data-theme="night"] .near-roofs{background-image:url(assets/skyline-near-night.png)}
+:root[data-theme="night"] .near-roofs::after{background:#191c35}
+:root[data-theme="night"] .scenery{filter:brightness(.62) saturate(.79)}
+@media(max-width:700px){.bar{padding-inline:10px}.bar nav{gap:10px}.bar #reading-mode,.bar #night-mode{margin-left:6px;padding-inline:6px}.bar .brand{font-size:0}}

@@ -14,7 +14,8 @@
     renderer.setClearColor(0, 0);
     scene.fog = new T.Fog(0x28263d, 105, 220);
     const camera = new T.OrthographicCamera(-10, 10, 10, -10, 0.1, 160);
-    scene.add(new T.HemisphereLight(0xe0eaff, 0xab91ac, 1.18));
+    const ambient = new T.HemisphereLight(0xe0eaff, 0xab91ac, 1.18);
+    scene.add(ambient);
     const sun = new T.DirectionalLight(0xffca98, 1.25);
     sun.position.set(-12, 28, 16);
     scene.add(sun);
@@ -334,5 +335,17 @@
     window.addEventListener('scroll',schedule,{passive:true});
     window.addEventListener('resize',resize);
     new ResizeObserver(schedule).observe(document.querySelector('main'));
+    function updateLighting() {
+        const night = document.documentElement.dataset.theme === 'night';
+        ambient.color.setHex(night ? 0xa4bbfa : 0xe0eaff);
+        ambient.groundColor.setHex(night ? 0x87718b : 0xab91ac);
+        ambient.intensity = night ? .72 : 1.18;
+        sun.color.setHex(night ? 0xb6caff : 0xffca98);
+        sun.intensity = night ? .60 : 1.25;
+        scene.fog.color.setHex(night ? 0x17192e : 0x28263d);
+        schedule();
+    }
+    document.addEventListener('themechange', updateLighting);
+    updateLighting();
     resize();
 })();
