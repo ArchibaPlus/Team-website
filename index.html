@@ -1,122 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-HK">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Indie Games Portfolio</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11151e">
+<title>PixelForge · 天台工作室</title>
+<link rel="icon" href="assets/spotted-dove.png"><link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script><script src="assets/vendor/three-r187.js" defer></script><script src="district.js" defer></script>
 </head>
-<body>
-    <nav class="navbar">
-        <div class="nav-container">
-            <h2 class="nav-logo">PixelForge</h2>
-            <ul class="nav-menu">
-                <li><a href="#hero" class="nav-link">Home</a></li>
-                <li><a href="#portfolio" class="nav-link">Games</a></li>
-                <li><a href="#story" class="nav-link">Story</a></li>
-                <li><a href="#contact" class="nav-link">Connect</a></li>
-            </ul>
-            <div class="hamburger">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-        </div>
-    </nav>
-
-    <section id="hero" class="hero-section">
-        <div class="hero-container">
-            <h1 class="hero-title">Crafting Digital Adventures</h1>
-            <p class="hero-subtitle">Independent game developer creating immersive experiences</p>
-            <button class="cta-button" onclick="scrollToSection('portfolio')">Explore Games</button>
-        </div>
-        <div class="hero-background"></div>
-    </section>
-
-    <section id="portfolio" class="games-section">
-        <div class="section-container">
-            <h2 class="section-title">Featured Games</h2>
-            <div class="games-filter">
-                <button class="filter-btn active" data-filter="all">All Games</button>
-                <button class="filter-btn" data-filter="released">Released</button>
-                <button class="filter-btn" data-filter="development">In Development</button>
-                <button class="filter-btn" data-filter="beta">Beta</button>
-                <button class="filter-btn" data-filter="coming-soon">Coming Soon</button>
-            </div>
-            <div class="games-grid" id="gamesGrid">
-                <div class="loading-spinner">Loading games...</div>
-            </div>
-        </div>
-    </section>
-
-    <section id="story" class="about-section">
-        <div class="section-container">
-            <div class="about-content">
-                <h2 class="section-title">The Developer's Journey</h2>
-                <p class="about-text">Passionate about creating unique gaming experiences that blend creativity with technical innovation. Every game tells a story, and I'm here to craft yours.</p>
-                <div class="skills-grid">
-                    <div class="skill-item">Unity</div>
-                    <div class="skill-item">C#</div>
-                    <div class="skill-item">Pixel Art</div>
-                    <div class="skill-item">Game Design</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="contact" class="contact-section">
-        <div class="section-container">
-            <h2 class="section-title">Let's Connect</h2>
-            <div class="contact-grid">
-                <div class="contact-item">
-                    <h3>Email</h3>
-                    <p>hello@pixelforge.dev</p>
-                </div>
-                <div class="contact-item">
-                    <h3>Social</h3>
-                    <p>@PixelForgeGames</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="newsletter" class="newsletter-section">
-        <div class="section-container">
-            <h2 class="section-title">Stay Updated</h2>
-            <p class="newsletter-text">Get notified about new game releases and development updates</p>
-            <form class="newsletter-form" id="newsletterForm">
-                <input type="email" class="newsletter-input" placeholder="Enter your email" required>
-                <button type="submit" class="newsletter-btn">Subscribe</button>
-            </form>
-            <div class="newsletter-message" id="newsletterMessage"></div>
-        </div>
-    </section>
-
-    <!-- Game Details Modal -->
-    <div id="gameModal" class="modal-overlay">
-        <div class="modal-content">
-            <button class="modal-close" onclick="closeModal()">&times;</button>
-            <div class="modal-video">
-                <video id="gameVideo" autoplay>
-                    <source src="" type="video/mp4">
-                    Your browser does not support the video tag.
-                </video>
-            </div>
-            <div class="modal-details">
-                <h2 id="modalTitle" class="modal-title"></h2>
-                <p id="modalDescription" class="modal-description"></p>
-                <div id="modalFeatures" class="modal-features"></div>
-                <div class="modal-actions">
-                    <a id="steamLink" href="#" target="_blank" class="steam-button">
-                        <span>🎮</span> View on Steam
-                    </a>
-                    <span id="modalStatus" class="modal-status"></span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="script.js"></script>
-</body>
-</html>
+<body><canvas id="district" aria-hidden="true"></canvas>
+<header><div class="bar"><a class="brand" href="#studio"><img src="assets/spotted-dove.png" alt="">PixelForge<span>STUDIO</span></a><nav aria-label="樓層導覽"><a href="#studio" aria-current="location">工作室</a><a href="#games">遊戲</a><a href="#crew">成員</a></nav><button type="button" id="reading-mode" hidden>文字版</button></div></header>
+<main>
+<section class="scene roof" id="studio" aria-labelledby="title">
+<div class="scenery"></div><div class="shade"></div>
+<div class="inner"><figure class="rooftop-dove"><img src="assets/spotted-dove.png" alt="頸側有黑底白點嘅斑鳩"><figcaption>咕咕咕～</figcaption></figure><div class="intro"><div class="floor"><i></i> RF <span>/</span> 天台工作室</div>
+<h1 id="title">天台<span>工作室</span><b aria-hidden="true">.</b></h1>
+<p class="subtitle">PIXELFORGE GAME STUDIO</p>
+<p class="desc">我哋係一隊匿喺唐樓天台嘅獨立遊戲團隊。<br>鍾意舊香港、像素，同埋啲古靈精怪嘅遊戲。</p>
+<a class="jump" href="#games"><span>↓</span> 落樓睇遊戲</a></div></div>
+<div class="ledge"><span><i></i> 九龍城寨街區</span><span>ROOFTOP <b>／</b> RF</span></div>
+</section>
+<section class="scene arcade" id="games" aria-labelledby="game-title"><div class="scenery"></div><div class="shade"></div><div class="inner"><div class="board"><div class="floor"><i></i> 3F <span>/</span> 遊戲機舖</div><h2 id="game-title">遊戲放映中</h2>
+<div class="games"><details open><summary>末班小巴 <small>夜遊冒險</small></summary><p>揸住最後一班紅 Van 穿過霓虹街巷。每個落車嘅乘客，都留低一段未講完嘅故事。</p></details><details><summary>天台送信仔 <small>像素解謎</small></summary><p>做一隻識認路嘅斑鳩，借晾衫竹同冷氣機抄捷徑，將一封冇門牌嘅信送到街坊手上。</p></details></div>
+<a class="textlink" href="#crew">落樓搵貓 ↓</a></div></div><div class="ledge"><span><i></i> 遊戲介紹</span><span>ARCADE <b>／</b> 3F</span></div></section>
+<section class="scene street" id="crew" aria-labelledby="crew-title"><div class="scenery"></div><div class="shade"></div><div class="inner"><div class="board"><div class="floor"><i></i> G/F <span>/</span> 地下貓檔</div><h2 id="crew-title">舖頭啲貓</h2><p class="crew-intro">撳一隻貓，認識幕後成員。</p>
+<div class="cats"><details open><summary><img src="assets/ginger.png" alt="橘貓">阿柑</summary><p><strong>遊戲策劃</strong>鍾意踎喺報紙檔，將街坊故事砌成關卡。</p></details><details><summary><img src="assets/tux.png" alt="黑白貓">墨汁</summary><p><strong>程式開發</strong>夜晚瞓喺機箱頂，天光之前捉晒啲 bug。</p></details><details><summary><img src="assets/calico.png" alt="三花貓">花卷</summary><p><strong>像素美術</strong>每日黃昏爬上簷篷，記低招牌著燈嗰刻嘅顏色。</p></details></div></div></div><div class="ledge"><span><i></i> 示範團隊及作品資料</span><a href="#studio">返天台 ↑</a></div></section>
+</main><div class="tour-hint">向下捲動沿唐樓落街 · 撳霓虹牌睇介紹</div>
+</body></html>
