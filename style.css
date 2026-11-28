@@ -30,6 +30,6 @@
 .skyline>*{position:absolute;left:0;right:0;background-repeat:repeat-x;image-rendering:pixelated}
 .clouds{top:calc(2% - var(--descent,0)*9%);height:42%;background-image:url(assets/clouds.png);background-size:auto 100%;background-position:calc(50% + var(--descent,0)*24px) top}
 .distant-roofs,.near-roofs{background-size:auto 100%;background-position:center top}
-.distant-roofs{top:41%;height:118%;background-image:url(assets/skyline-far.png);transform:translateY(calc(var(--descent,0)*-21svh))}
-.near-roofs{top:53%;height:94%;background-image:url(assets/skyline-near.png);transform:translateY(calc(var(--descent,0)*-38svh))}
+.distant-roofs{top:41%;height:118%;background-image:url(assets/skyline-far.png);transform:translateY(calc(var(--skyline-progress,0)*-21svh))}
+.near-roofs{top:53%;height:94%;background-image:url(assets/skyline-near.png);transform:translateY(calc(var(--skyline-progress,0)*-38svh))}
 .has-world::after{content:"";position:fixed;inset:0;background:url(assets/grain.png) repeat;opacity:.48;pointer-events:none;z-index:2}

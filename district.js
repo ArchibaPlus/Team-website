@@ -12,7 +12,7 @@
 
     const scene = new T.Scene();
     renderer.setClearColor(0, 0);
-    scene.fog = new T.FogExp2(0x28263d, 0.008);
+    scene.fog = new T.Fog(0x28263d, 105, 220);
     const camera = new T.OrthographicCamera(-10, 10, 10, -10, 0.1, 160);
     scene.add(new T.HemisphereLight(0xe0eaff, 0xab91ac, 1.18));
     const sun = new T.DirectionalLight(0xffca98, 1.25);
@@ -65,9 +65,62 @@
     }
 
     tower(0, 0, 8, 5, 8, 0x71656c);
-    // A narrow pavement and striped shop awning belong to the same miniature.
-    box(0,-0.27,0.9,10.4,0.54,8.6,0x5c5866);
-    box(0,0.04,3.55,9.4,0.16,2.7,0x96837b);
+    // The pavement meets the shop threshold and the road runs beyond the frame.
+    box(0, -0.22, 55, 260, 0.20, 118, 0x505563);
+    box(0, -0.03, 0.95, 260, 0.30, 8.6, 0x998880);
+    for (let x = -32; x <= 32; x += 1.2) {
+        box(x, 0.008, 5.25, 1.18, 0.21, 0.16, 0xbfafa0);
+        box(x, 0.122, 3.9, 0.016, 0.005, 2.5, 0x847771);
+    }
+    for (const z of [5.48, 5.69]) box(0, -0.113, z, 240, 0.01, 0.07, 0xe2ae52);
+    for (let x = -48; x <= 48; x += 3.4) box(x, -0.11, 8.1, 1.7, 0.012, 0.11, 0xd0c7b6);
+    for (let i = 0; i < 7; i++) box(-4.4, -0.11, 6.3 + i * 0.76, 1.5, 0.012, 0.36, 0xd9cbb4);
+
+    // Opposite kerb and paving carry the street through the bottom of tall screens.
+    box(0, -0.04, 65.25, 260, 0.16, 100, 0x817778);
+    box(0, 0.04, 15.25, 260, 0.08, 0.18, 0xb5a399);
+    for (let row = 0; row < 42; row++) {
+        const z = 15.45 + row * 1.85;
+        box(0, 0.043, z, 160, 0.005, 0.028, 0x70686c);
+        for (let x = -16; x < 48; x += 3.6) {
+            box(x + (row % 2) * 1.8, 0.043, z + 0.925, 0.024, 0.005, 1.85, 0x70686c);
+        }
+    }
+    // A miniature cream-and-red double-decker in the lane across from the cats.
+    const busX = 3.3, busZ = 12.7;
+    const roadY = -0.12;
+    function busPart(x, y, z, w, h, d, color) {
+        box(busX + x, roadY + y, busZ + z, w, h, d, color);
+    }
+    busPart(0, 0.012, 0, 2.63, 0.014, 0.83, 0x393b45);
+    busPart(0, 0.48, 0, 2.7, 0.55, 0.79, 0xb9433e);
+    busPart(0, 0.90, 0, 2.7, 0.58, 0.79, 0xf0dbab);
+    busPart(0, 1.21, 0, 2.6, 0.09, 0.78, 0xe6d0a4);
+    const wheelMaterial = new T.MeshLambertMaterial({color: 0x292a32});
+    for (const side of [-1, 1]) {
+        for (let i = 0; i < 6; i++) {
+            const x = -1.10 + i * 0.435;
+            busPart(x, 0.97, side * 0.399, 0.35, 0.28, 0.023, 0x425968);
+            busPart(x, 0.58, side * 0.399, 0.35, 0.23, 0.023, 0x526976);
+        }
+        for (const x of [-0.89, 0.90]) {
+            const tyre = new T.Mesh(new T.CylinderGeometry(0.205, 0.205, 0.09, 10), wheelMaterial);
+            tyre.rotation.x = Math.PI / 2;
+            tyre.position.set(busX + x, roadY + 0.205, busZ + side * 0.385);
+            scene.add(tyre);
+            busPart(x, 0.205, side * 0.436, 0.14, 0.14, 0.025, 0xa29b8b);
+        }
+    }
+    for (const z of [-0.2, 0.2]) {
+        busPart(1.36, 0.96, z, 0.025, 0.27, 0.31, 0x415867);
+        busPart(1.36, 0.52, z, 0.025, 0.23, 0.31, 0x415867);
+        busPart(1.37, 0.32, z, 0.035, 0.07, 0.08, 0xffe5a2);
+    }
+    busPart(1.36, 0.73, 0, 0.035, 0.13, 0.59, 0x463e3b);
+    busPart(1.38, 0.73, 0, 0.015, 0.035, 0.35, 0xffcb74);
+    box(-3.95, 0.84, 5.0, 0.055, 1.45, 0.055, 0x665d5a);
+    box(-3.95, 1.68, 5.0, 0.34, 0.34, 0.08, 0xab413f);
+    box(-3.95, 1.69, 5.05, 0.25, 0.09, 0.02, 0xf0d6aa);
     for (let i=0;i<12;i++) box(-3.7+i*0.67,2.85,3.17,0.68,0.18,1.48,i%2?0xb96960:0xd6bda0);
     for (const x of [-3.75,3.75]) box(x,1.45,3.72,.13,2.9,.13,0x867268);
 
@@ -218,6 +271,9 @@
         const progress=T.MathUtils.clamp(scrollY/maxScroll,0,1);
         // The distant roofs move less than the neighbouring blocks during the descent.
         document.documentElement.style.setProperty('--descent',progress.toFixed(4));
+        // Delay the skyline rise until the approach to the street.
+        const skylineProgress = progress ** 4;
+        document.documentElement.style.setProperty('--skyline-progress', skylineProgress.toFixed(4));
         const aspect=innerWidth/innerHeight;
         // Follow the opposing brackets of the two games, then settle at cat height.
         const stops=[
@@ -235,6 +291,8 @@
         camera.updateProjectionMatrix();
         camera.position.set(mix(1)+mix(3),mix(2)+mix(4),22);
         camera.lookAt(mix(1),mix(2),2.7);
+        // Back up along the same orthographic sightline so the near plane includes the road.
+        camera.translateZ(90);
         renderer.render(scene,camera);
         document.body.classList.toggle('has-world', !textMode);
     }
