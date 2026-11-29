@@ -88,16 +88,23 @@
         }
     }
     // A miniature cream-and-red double-decker in the lane across from the cats.
-    const busX = 3.3, busZ = 12.7;
-    const roadY = -0.12;
+    const bus = new T.Group();
+    const parkedX = 3.3;
+    bus.position.set(parkedX, -0.12, 12.7);
+    scene.add(bus);
+    const busBlocks = [];
     function busPart(x, y, z, w, h, d, color) {
-        box(busX + x, roadY + y, busZ + z, w, h, d, color);
+        busBlocks.push({x,y,z,w,h,d,color});
     }
     busPart(0, 0.012, 0, 2.63, 0.014, 0.83, 0x393b45);
     busPart(0, 0.48, 0, 2.7, 0.55, 0.79, 0xb9433e);
     busPart(0, 0.90, 0, 2.7, 0.58, 0.79, 0xf0dbab);
     busPart(0, 1.21, 0, 2.6, 0.09, 0.78, 0xe6d0a4);
     const wheelMaterial = new T.MeshLambertMaterial({color: 0x292a32});
+    const wheelRadius = 0.205;
+    const tyreGeometry = new T.CylinderGeometry(wheelRadius, wheelRadius, 0.09, 10);
+    const hubMaterial = new T.MeshLambertMaterial({color: 0xb7af9d});
+    const wheels = [];
     for (const side of [-1, 1]) {
         for (let i = 0; i < 6; i++) {
             const x = -1.10 + i * 0.435;
@@ -105,17 +112,48 @@
             busPart(x, 0.58, side * 0.399, 0.35, 0.23, 0.023, 0x526976);
         }
         for (const x of [-0.89, 0.90]) {
-            const tyre = new T.Mesh(new T.CylinderGeometry(0.205, 0.205, 0.09, 10), wheelMaterial);
+            const wheel = new T.Group();
+            wheel.position.set(x, wheelRadius, side * 0.385);
+            const tyre = new T.Mesh(tyreGeometry, wheelMaterial);
             tyre.rotation.x = Math.PI / 2;
-            tyre.position.set(busX + x, roadY + 0.205, busZ + side * 0.385);
-            scene.add(tyre);
-            busPart(x, 0.205, side * 0.436, 0.14, 0.14, 0.025, 0xa29b8b);
+            const hub = new T.Mesh(geometry, hubMaterial);
+            hub.scale.set(0.22, 0.085, 0.025);
+            hub.position.z = side * 0.051;
+            wheel.add(tyre, hub);
+            bus.add(wheel);
+            wheels.push(wheel);
         }
     }
+    const lensMaterial = new T.MeshBasicMaterial({color:0xffedb3});
+    const beamMap = document.createElement('canvas');
+    beamMap.width = 128;
+    beamMap.height = 64;
+    const brush = beamMap.getContext('2d');
+    // Paint a soft pool that widens and fades away from each headlight.
+    for(let x=0;x<beamMap.width;x++){
+        const t=x/(beamMap.width-1);
+        const radius=5+26*t;
+        const fade=brush.createLinearGradient(0,32-radius,0,32+radius);
+        fade.addColorStop(0,'transparent');
+        fade.addColorStop(.5,'rgba(255,224,154,'+((1-t)**1.4)+')');
+        fade.addColorStop(1,'transparent');
+        brush.fillStyle=fade;
+        brush.fillRect(x,0,1,64);
+    }
+    const beamMaterial=new T.MeshBasicMaterial({map:new T.CanvasTexture(beamMap),
+        blending:T.AdditiveBlending,transparent:true,depthWrite:false});
+    const beamGeometry=new T.PlaneGeometry(3.2,1.15);
     for (const z of [-0.2, 0.2]) {
         busPart(1.36, 0.96, z, 0.025, 0.27, 0.31, 0x415867);
         busPart(1.36, 0.52, z, 0.025, 0.23, 0.31, 0x415867);
-        busPart(1.37, 0.32, z, 0.035, 0.07, 0.08, 0xffe5a2);
+        const lens=new T.Mesh(geometry,lensMaterial);
+        lens.position.set(1.37,.32,z);
+        lens.scale.set(.05,.105,.16);
+        bus.add(lens);
+        const beam=new T.Mesh(beamGeometry,beamMaterial);
+        beam.rotation.x=-Math.PI/2;
+        beam.position.set(1.37+1.6,.035,z);
+        bus.add(beam);
     }
     busPart(1.36, 0.73, 0, 0.035, 0.13, 0.59, 0x463e3b);
     busPart(1.38, 0.73, 0, 0.015, 0.035, 0.35, 0xffcb74);
@@ -249,13 +287,17 @@
         hit.position.set(x,.93,4.12);hit.userData.activate=badge.userData.activate;hits.push(hit);scene.add(hit);
     }
 
-    const buildings=new T.InstancedMesh(geometry,new T.MeshLambertMaterial(),blocks.length);
-    const transform=new T.Object3D();
-    blocks.forEach(({x,y,z,w,h,d,color},i)=>{
-        transform.position.set(x,y,z); transform.scale.set(w,h,d); transform.updateMatrix();
-        buildings.setMatrixAt(i,transform.matrix); buildings.setColorAt(i,new T.Color(color));
-    });
-    scene.add(buildings);
+    function batchBlocks(parts){
+        const mesh=new T.InstancedMesh(geometry,new T.MeshLambertMaterial(),parts.length);
+        const transform=new T.Object3D();
+        parts.forEach(({x,y,z,w,h,d,color},i)=>{
+            transform.position.set(x,y,z); transform.scale.set(w,h,d); transform.updateMatrix();
+            mesh.setMatrixAt(i,transform.matrix); mesh.setColorAt(i,new T.Color(color));
+        });
+        return mesh;
+    }
+    scene.add(batchBlocks(blocks));
+    bus.add(batchBlocks(busBlocks));
     const ray=new T.Raycaster();
     function pick(event){
         const pos=new T.Vector2(event.clientX/innerWidth*2-1,1-event.clientY/innerHeight*2);
@@ -267,6 +309,29 @@
 
     const roofAnchor = new T.Vector3();
     const streetAnchor = new T.Vector3();
+    let lastBusFrame=null;
+    const laneOrigin=new T.Vector3(), laneUnit=new T.Vector3();
+    function updateBus(progress){
+        if(reducedMotion.matches) bus.position.x=parkedX;
+        if(textMode || document.hidden || reducedMotion.matches || progress<.45){
+            lastBusFrame=null;
+            return;
+        }
+        const now=performance.now();
+        if(lastBusFrame!==null){
+            const distance=1.55*Math.min(.1,(now-lastBusFrame)/1000);
+            bus.position.x+=distance;
+            for(const wheel of wheels) wheel.rotation.z-=distance/wheelRadius;
+        }
+        lastBusFrame=now;
+        laneOrigin.set(0,bus.position.y,bus.position.z).project(camera);
+        laneUnit.set(1,bus.position.y,bus.position.z).project(camera);
+        const screenStep=laneUnit.x-laneOrigin.x;
+        if(laneOrigin.x+bus.position.x*screenStep>1+2*screenStep){
+            bus.position.x=(-1-laneOrigin.x)/screenStep-5;
+        }
+        schedule();
+    }
     let queued=false;
     function draw(){
         queued=false;
@@ -305,6 +370,7 @@
         const street = stops[stops.length - 1];
         streetAnchor.set(street[1], street[2], 2.7).project(camera);
         style.setProperty('--street-track-y', `${-streetAnchor.y * 50}dvh`);
+        updateBus(progress);
         updateFlight();
         renderer.render(scene,camera);
         document.body.classList.toggle('has-world', !textMode);
@@ -481,6 +547,7 @@
         ambient.intensity = night ? .72 : 1.18;
         sun.color.setHex(night ? 0xb6caff : 0xffca98);
         sun.intensity = night ? .60 : 1.25;
+        beamMaterial.opacity=night ? .90 : .32;
         flightAmbient.copy(ambient);
         flightSun.copy(sun);
         repaintPlane=true;
