@@ -19,18 +19,3 @@ function scheduleUpdate() {
 window.addEventListener('scroll', scheduleUpdate, { passive: true });
 window.addEventListener('resize', scheduleUpdate);
 indicateFloor();
-
-const nightButton = document.querySelector('#night-mode');
-function applyNightMode(enabled) {
-    document.documentElement.dataset.theme = enabled ? 'night' : 'day';
-    nightButton.setAttribute('aria-pressed', String(enabled));
-    document.dispatchEvent(new Event('themechange'));
-}
-let savedNight = false;
-try { savedNight = localStorage.getItem('pixelforge-theme') === 'night'; } catch {}
-applyNightMode(savedNight);
-nightButton.hidden = false;
-nightButton.addEventListener('click', () => {
-    applyNightMode(document.documentElement.dataset.theme !== 'night');
-    try { localStorage.setItem('pixelforge-theme', document.documentElement.dataset.theme); } catch {}
-});

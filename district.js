@@ -18,11 +18,11 @@ function startDistrict() {
 
     const scene = new T.Scene();
     renderer.setClearColor(0, 0);
-    scene.fog = new T.Fog(0x28263d, 105, 220);
+    scene.fog = new T.Fog(0x17192e, 105, 220);
     const camera = new T.OrthographicCamera(-10, 10, 10, -10, 0.1, 160);
-    const ambient = new T.HemisphereLight(0xe0eaff, 0xab91ac, 1.18);
+    const ambient = new T.HemisphereLight(0xa4bbfa, 0x87718b, .72);
     scene.add(ambient);
-    const sun = new T.DirectionalLight(0xffca98, 1.25);
+    const sun = new T.DirectionalLight(0xb6caff, .60);
     sun.position.set(-12, 28, 16);
     scene.add(sun);
 
@@ -139,7 +139,7 @@ function startDistrict() {
     paneBrush.fillRect(3,4,58,2);
     const cabinLightMap=new T.CanvasTexture(litPane);
     cabinLightMap.colorSpace=T.SRGBColorSpace;
-    const cabinGlass=new T.MeshLambertMaterial({emissive:0xffffff,emissiveMap:cabinLightMap});
+    const cabinGlass=new T.MeshLambertMaterial({emissive:0xffffff,emissiveMap:cabinLightMap,emissiveIntensity:.44});
     function busWindow(x,y,z,w,h,d){
         cabinWindows.push({x,y,z,w,h,d,color:0xb3a99a});
     }
@@ -197,7 +197,7 @@ function startDistrict() {
         brush.fillStyle=fade;
         brush.fillRect(x,0,1,64);
     }
-    const beamMaterial=new T.MeshBasicMaterial({map:new T.CanvasTexture(beamMap),
+    const beamMaterial=new T.MeshBasicMaterial({map:new T.CanvasTexture(beamMap),opacity:.90,
         blending:T.AdditiveBlending,transparent:true,depthWrite:false});
     const beamGeometry=new T.PlaneGeometry(1,1);
     function addHeadlight(vehicle, x, y, z, lensSize, beamLength, beamWidth) {
@@ -393,9 +393,8 @@ function startDistrict() {
         const wash=brush.createRadialGradient(32,32,0,32,32,32);
         wash.addColorStop(0,ink);wash.addColorStop(1,'transparent');
         brush.fillStyle=wash;brush.fillRect(0,0,64,64);
-        const glow=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:new T.CanvasTexture(haloCanvas),blending:T.AdditiveBlending,transparent:true,opacity:.23,depthWrite:false}));
+        const glow=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:new T.CanvasTexture(haloCanvas),blending:T.AdditiveBlending,transparent:true,opacity:.80,depthWrite:false}));
         glow.position.set(x,y,z-.012);glow.scale.set(w*1.9,h*2.9,1);scene.add(glow);
-        panel.glow=glow;
         plate.userData.showMessage=message=>{detail=message;panel.open=true;paint();schedule();};
         panel.paint=paint;panels.push(panel);
         if(detail){
@@ -896,25 +895,7 @@ function startDistrict() {
     window.addEventListener('scroll',schedule,{passive:true});
     window.addEventListener('resize',resize);
     new ResizeObserver(schedule).observe(document.querySelector('main'));
-    function updateLighting() {
-        const night = document.documentElement.dataset.theme === 'night';
-        ambient.color.setHex(night ? 0xa4bbfa : 0xe0eaff);
-        ambient.groundColor.setHex(night ? 0x87718b : 0xab91ac);
-        ambient.intensity = night ? .72 : 1.18;
-        for(const panel of panels)panel.glow.material.opacity=night ? .80 : .48;
-        sun.color.setHex(night ? 0xb6caff : 0xffca98);
-        sun.intensity = night ? .60 : 1.25;
-        cabinGlass.emissiveIntensity=night ? .44 : .32;
-        beamMaterial.opacity=night ? .90 : .32;
-        flightAmbient.copy(ambient);
-        flightSun.copy(sun);
-        repaintPlane=true;
-        scene.fog.color.setHex(night ? 0x17192e : 0x28263d);
-        schedule();
-    }
-    document.addEventListener('themechange', updateLighting);
     document.body.classList.add('has-world');
-    updateLighting();
     resize();
 }
 

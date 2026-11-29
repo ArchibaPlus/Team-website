@@ -1,6 +1,6 @@
 ﻿:root{--ink:#11151e;--cream:#f1e7ce;--amber:#ffbd76;--line:#44434a;color-scheme:dark;font-family:"Microsoft JhengHei","PingFang HK",sans-serif;color:var(--cream);background:var(--ink)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}body{margin:0}a{color:inherit;text-decoration:none}header{height:64px;position:sticky;top:0;background:#11151ef7;z-index:5;border-bottom:1px solid #373940}.bar,.inner,.ledge{max-width:1700px;margin:auto;width:100%;padding-inline:6.5vw}.bar{height:100%;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:8px;font:bold 17px/1 Consolas,monospace;letter-spacing:1px}.brand img{width:39px;image-rendering:pixelated;margin-right:3px}.brand span{font-size:13px;color:#b9b6ae;letter-spacing:1.6px}nav{display:flex;gap:30px;height:100%}nav a{position:relative;display:grid;align-items:center;color:#bab9b7;font-size:13px;font-weight:700;letter-spacing:1px}nav a[aria-current]{color:var(--amber)}nav a[aria-current]::after{content:"";position:absolute;bottom:11px;left:0;right:0;height:2px;background:var(--amber)}
-.scene{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-height:clamp(630px,calc(100svh - 64px),950px);background:#171924}.scenery,.shade{position:absolute;inset:0;z-index:-1}.scenery{background:center/cover no-repeat;image-rendering:pixelated}.roof .scenery{background-image:url(assets/roof.png)}.arcade .scenery{background-image:url(assets/arcade.png)}.street .scenery{background-image:url(assets/street.png)}.shade{background:linear-gradient(90deg,#10141dec 0%,#12151ddc 23%,#13161e9a 40%,transparent 61%),linear-gradient(0deg,#10151f 0%,transparent 15%)}.inner{flex:1;display:flex;align-items:center;padding-block:62px}.intro{padding-bottom:8px}.floor,.ledge,.subtitle,.jump{font-family:Consolas,"Microsoft JhengHei",monospace;font-weight:bold}.floor{display:inline-flex;align-items:center;gap:11px;color:var(--amber);font-size:12px;letter-spacing:1.6px}.floor i,.ledge i{display:inline-block;width:7px;height:7px;background:var(--amber);box-shadow:0 0 8px #ffb45c65}.floor span,.ledge b{color:#837364}h1{font-size:clamp(64px,6.8vw,112px);letter-spacing:.015em;line-height:1.07;margin:23px 0 10px;font-weight:1000;text-shadow:3px 4px #35343a}h1 span{display:block;color:var(--amber)}h1 b{display:none}.subtitle{font-size:clamp(12px,1.13vw,17px);letter-spacing:.22em;margin:17px 0 24px;color:#c7ba9f}.desc,.crew-intro,.games p,.cats p{color:#ddd6c7;font-size:15px;line-height:1.9;letter-spacing:.035em}.desc{margin:0 0 27px}.jump{background:var(--amber);color:#25222a;display:inline-flex;align-items:center;gap:13px;padding:13px 21px;box-shadow:4px 4px #6c4b3d;font-size:14px}.jump span{font-size:19px}.jump:hover{background:#ffce96}.ledge{display:flex;align-items:center;justify-content:space-between;min-height:47px;border-top:1px solid #ffffff21;background:#10151dcc;color:#b8b6ac;font-size:11px;letter-spacing:1.4px}.ledge i{width:5px;height:5px;background:#9cbba4;margin-right:8px}.ledge b{margin:0 6px}h2{font-size:clamp(36px,4vw,64px);margin:14px 0 20px;letter-spacing:.02em}.board{position:relative;background:#20232af5;border:3px double #bf9d76;border-radius:2px;box-shadow:5px 6px #13161c,0 0 20px #f3af5522;width:min(445px,100%);padding:29px}.board:before,.board:after{content:"";position:absolute;width:55px;height:6px;background:#75675d;right:-58px;top:23px;box-shadow:0 4px #242631}.board:after{top:auto;bottom:23px}.arcade h2{color:#ffc285;text-shadow:2px 2px #865449}.street h2{color:#b2d6bf}.games details,.cats details{border-top:1px solid #69615a}.games summary,.cats summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;font-weight:800;padding:14px 0}.games summary:after,.cats summary:after{content:"+";margin-left:auto;color:var(--amber)}details[open]>summary:after{content:"−"}.games small{color:#c7b094;font-weight:400}.games p,.cats p{margin:0 0 14px}.textlink{display:inline-block;color:var(--amber);margin-top:14px;font-weight:bold;font-size:14px}.cats img{width:46px;image-rendering:pixelated}.cats strong{color:#b2d6bf;margin-right:10px}.crew-intro{margin-top:-12px}.cats summary{padding:6px 0}.cats p{font-size:14px}.ledge a{padding:12px 0}a:focus-visible,summary:focus-visible{outline:2px solid #ffce96;outline-offset:4px}summary::-webkit-details-marker{display:none}
+.scene{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-height:clamp(630px,calc(100svh - 64px),950px);background:#171924}.scenery,.shade{position:absolute;inset:0;z-index:-1}.scenery{filter:brightness(.62) saturate(.79);background:center/cover no-repeat;image-rendering:pixelated}.roof .scenery{background-image:url(assets/roof.png)}.arcade .scenery{background-image:url(assets/arcade.png)}.street .scenery{background-image:url(assets/street.png)}.shade{background:linear-gradient(90deg,#10141dec 0%,#12151ddc 23%,#13161e9a 40%,transparent 61%),linear-gradient(0deg,#10151f 0%,transparent 15%)}.inner{flex:1;display:flex;align-items:center;padding-block:62px}.intro{padding-bottom:8px}.floor,.ledge,.subtitle,.jump{font-family:Consolas,"Microsoft JhengHei",monospace;font-weight:bold}.floor{display:inline-flex;align-items:center;gap:11px;color:var(--amber);font-size:12px;letter-spacing:1.6px}.floor i,.ledge i{display:inline-block;width:7px;height:7px;background:var(--amber);box-shadow:0 0 8px #ffb45c65}.floor span,.ledge b{color:#837364}h1{font-size:clamp(64px,6.8vw,112px);letter-spacing:.015em;line-height:1.07;margin:23px 0 10px;font-weight:1000;text-shadow:3px 4px #35343a}h1 span{display:block;color:var(--amber)}h1 b{display:none}.subtitle{font-size:clamp(12px,1.13vw,17px);letter-spacing:.22em;margin:17px 0 24px;color:#c7ba9f}.desc,.crew-intro,.games p,.cats p{color:#ddd6c7;font-size:15px;line-height:1.9;letter-spacing:.035em}.desc{margin:0 0 27px}.jump{background:var(--amber);color:#25222a;display:inline-flex;align-items:center;gap:13px;padding:13px 21px;box-shadow:4px 4px #6c4b3d;font-size:14px}.jump span{font-size:19px}.jump:hover{background:#ffce96}.ledge{display:flex;align-items:center;justify-content:space-between;min-height:47px;border-top:1px solid #ffffff21;background:#10151dcc;color:#b8b6ac;font-size:11px;letter-spacing:1.4px}.ledge i{width:5px;height:5px;background:#9cbba4;margin-right:8px}.ledge b{margin:0 6px}h2{font-size:clamp(36px,4vw,64px);margin:14px 0 20px;letter-spacing:.02em}.board{position:relative;background:#20232af5;border:3px double #bf9d76;border-radius:2px;box-shadow:5px 6px #13161c,0 0 20px #f3af5522;width:min(445px,100%);padding:29px}.board:before,.board:after{content:"";position:absolute;width:55px;height:6px;background:#75675d;right:-58px;top:23px;box-shadow:0 4px #242631}.board:after{top:auto;bottom:23px}.arcade h2{color:#ffc285;text-shadow:2px 2px #865449}.street h2{color:#b2d6bf}.games details,.cats details{border-top:1px solid #69615a}.games summary,.cats summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;font-weight:800;padding:14px 0}.games summary:after,.cats summary:after{content:"+";margin-left:auto;color:var(--amber)}details[open]>summary:after{content:"−"}.games small{color:#c7b094;font-weight:400}.games p,.cats p{margin:0 0 14px}.textlink{display:inline-block;color:var(--amber);margin-top:14px;font-weight:bold;font-size:14px}.cats img{width:46px;image-rendering:pixelated}.cats strong{color:#b2d6bf;margin-right:10px}.crew-intro{margin-top:-12px}.cats summary{padding:6px 0}.cats p{font-size:14px}.ledge a{padding:12px 0}a:focus-visible,summary:focus-visible{outline:2px solid #ffce96;outline-offset:4px}summary::-webkit-details-marker{display:none}
 @media(min-aspect-ratio:17/10){.scenery{background-position:center 28%}}
 @media(max-width:700px){header{height:55px}html{scroll-padding-top:55px}.brand{font-size:14px;gap:4px}.brand img{width:28px}.brand span{display:none}nav{gap:17px}nav a{font-size:12px}.bar,.inner,.ledge{padding-inline:6vw}.scene{min-height:calc(100svh - 55px)}.scenery{background-size:auto 100%;background-position:64% center}.roof .inner{align-items:flex-end;padding-top:190px;padding-bottom:32px}.roof .scenery{background-size:auto 93%;background-position:68% top}.shade{background:linear-gradient(0deg,#10151f 1%,#11151ef2 18%,#11151ec9 44%,#11151e14 75%)}h1{font-size:60px;margin:14px 0 7px}h1 span{display:inline}h1{font-size:clamp(38px,9vw,60px)}.subtitle{font-size:11px;margin:12px 0 16px}.desc{font-size:14px;line-height:1.8;margin-bottom:18px}.ledge{min-height:39px;font-size:10px}.arcade .inner,.street .inner{padding-block:150px 40px;align-items:flex-end}.board{padding:21px}.floor{font-size:11px}.jump{padding:10px 16px}.intro{padding:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -38,7 +38,7 @@
 .has-world .scene{height:100svh;min-height:0;overflow:visible}
 .has-world .scene.arcade{height:120svh}
 .has-world .tour-hint{display:block;position:fixed;left:50%;bottom:max(15px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:7px 14px;background:#171623d9;border:1px solid #605362;color:#f1d9bf;text-align:center;white-space:nowrap;font:12px/1.4 "Microsoft JhengHei",sans-serif;letter-spacing:.07em;pointer-events:none}
-.skyline{display:none;position:fixed;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(#3866e5 0%,#76b4f7 39%,#c6c2ed 67%,#f8c5d3 100%)}
+.skyline{display:none;position:fixed;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(#0c122b,#252b52 47%,#5b516e 83%,#856778)}
 .has-world .skyline{display:block}
 .skyline::before{
     content:"";
@@ -49,12 +49,10 @@
     aspect-ratio:1;
     background:url(assets/moon.png) center/contain no-repeat;
     image-rendering:pixelated;
-    opacity:.6;
 }
-:root[data-theme="night"] .skyline::before{opacity:1}
 .skyline>*{position:absolute;left:0;right:0;background-repeat:repeat-x;image-rendering:pixelated}
 .skyline>*{top:calc(var(--start) + var(--track-y,0dvh)*var(--share));background-position:calc(50% + var(--track-x,0px)*var(--share)) top}
-.clouds{--start:2dvh;--share:.05;height:42%;background-image:url(assets/clouds.png);background-size:auto 100%}
+.clouds{filter:brightness(.43) saturate(.65);--start:2dvh;--share:.05;height:42%;background-image:url(assets/clouds.png);background-size:auto 100%}
 .flight-layer{--share:.025;width:clamp(110px,15vw,220px);height:auto}
 .distant-roofs{
     bottom:0;
@@ -63,7 +61,7 @@
        so its last texture row stays offscreen without scaling during scroll. */
     background-size:auto max(var(--roof-size),calc(100dvh - var(--start) + 165dvh*var(--share) + 2px));
 }
-.distant-roofs{--start:41dvh;--share:.14;--roof-size:118dvh;background-image:url(assets/skyline-far.png)}
+.distant-roofs{--start:41dvh;--share:.14;--roof-size:118dvh;background-image:url(assets/skyline-far-night.png)}
 .near-roofs{
     --share:.32;
     --block-height:71dvh;
@@ -71,20 +69,12 @@
     /* The sloping kerb crosses the new texture at about 88% of its height. */
     top:calc(50dvh - var(--block-height)*.88 + var(--street-track-y,0dvh));
     bottom:0;
-    background-image:url(assets/skyline-near.png);
+    background-image:url(assets/skyline-near-night.png);
     background-size:auto var(--block-height);
 }
 /* Continue the illustrated kerb behind the 3D street, including subpixel joins. */
-.near-roofs::after{content:"";position:absolute;inset:calc(var(--block-height) - 1px) 0 0;background:#5e5b70}
+.near-roofs::after{content:"";position:absolute;inset:calc(var(--block-height) - 1px) 0 0;background:#191c35}
 .has-world::after{content:"";position:fixed;inset:0;background:url(assets/grain.png) repeat;opacity:.48;pointer-events:none;z-index:2}
 
-#night-mode{margin-left:12px;border:1px solid #756b75;background:#211f2be8;color:#f0dfc6;padding:6px 10px;font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}
-#night-mode[aria-pressed="true"]{color:#ffdc98;border-color:#c3a56c;background:#332e42}
-#night-mode:focus-visible,#reading-mode:focus-visible{outline:2px solid #ffce96;outline-offset:2px}
-:root[data-theme="night"] .skyline{background:linear-gradient(#0c122b,#252b52 47%,#5b516e 83%,#856778)}
-:root[data-theme="night"] .clouds{filter:brightness(.43) saturate(.65)}
-:root[data-theme="night"] .distant-roofs{background-image:url(assets/skyline-far-night.png)}
-:root[data-theme="night"] .near-roofs{background-image:url(assets/skyline-near-night.png)}
-:root[data-theme="night"] .near-roofs::after{background:#191c35}
-:root[data-theme="night"] .scenery{filter:brightness(.62) saturate(.79)}
-@media(max-width:700px){.bar{padding-inline:10px}.bar nav{gap:10px}.bar #reading-mode,.bar #night-mode{margin-left:6px;padding-inline:6px}.bar .brand{font-size:0}}
+#reading-mode:focus-visible{outline:2px solid #ffce96;outline-offset:2px}
+@media(max-width:700px){.bar{padding-inline:10px}.bar nav{gap:10px}.bar #reading-mode{margin-left:6px;padding-inline:6px}.bar .brand{font-size:0}}
