@@ -293,14 +293,28 @@ function startDistrict() {
         box(4.58,y,.1,1.16,.07,.07,0xbdac91);
         for (let i=0;i<3;i++) box(4.55+i*.2,y-.27,.1,.17,.53,.05,[0xb8ada5,0x869eac,0xc17f74][i]);
     }
-    function cable(start, mid, end) {
-        const curve=new T.QuadraticBezierCurve3(...[start,mid,end].map(p=>new T.Vector3(...p)));
+    function cableMount(x, y, faceZ) {
+        const tipZ = 3.18;
+        box(x, y, faceZ, .18, .15, .08, 0x786d69);
+        box(x, y, (faceZ + tipZ) / 2, .08, .08, tipZ - faceZ, 0x685f60);
+        return new T.Vector3(x, y, tipZ - .04);
+    }
+    function cable(leftY, rightY, faceZ, mid) {
+        const curve = new T.QuadraticBezierCurve3(
+            cableMount(-3.87, leftY, faceZ), new T.Vector3(...mid), cableMount(3.87, rightY, faceZ)
+        );
         const wire=new T.Mesh(new T.TubeGeometry(curve,24,.023,4,false),new T.MeshBasicMaterial({color:0x24212a}));
         scene.add(wire);
     }
-    cable([-3.9,16.8,2.65],[-1,14.9,3.4],[3.9,16.25,2.75]);
-    cable([-4,12.6,3],[-2,10.3,3.55],[3.8,11.6,2.9]);
-    cable([-4,6.5,3],[-.8,5.1,3.7],[4,6.3,2.83]);
+    // Posts on the roof lip hold the sagging span above the studio sign.
+    const roofPostZ = 2.54;
+    const roofCableY = 17.05;
+    for (const x of [-3.87, 3.87]) {
+        box(x, (16 + roofCableY) / 2, roofPostZ, .14, roofCableY - 16 + .12, .14, 0x786d69);
+    }
+    cable(roofCableY, roofCableY, roofPostZ + .07, [-1, 16.55, 3.4]);
+    cable(12.6, 11.6, 2.5, [-2, 10.3, 3.55]);
+    cable(6.5, 6.3, 2.5, [-.8, 5.1, 3.7]);
     const panels=[];
     function sign(title,x,y,z,w,h,ink,subtitle='',detail='',mountZ=2.45) {
         const surface=document.createElement('canvas');
