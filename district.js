@@ -49,7 +49,8 @@ function startDistrict() {
         box(tank, roof + 1.1, z, 1.35, 1.8, 1.35, 0x847873);
         for (const dy of [0.42, 1.25, 1.95]) box(tank, roof + dy, z, 1.43, 0.1, 1.43, 0xc3aba0);
         box(x, roof + 1.8, z - 1, 0.07, 3.6, 0.07, 0xb8aa98);
-        for (const dy of [2.9, 3.45]) box(x, roof + dy, z - 1, 1.45, 0.055, 0.055, 0xc0aa9b);
+        box(x, roof + 2.9, z - 1, 1.45, .055, .055, 0xc0aa9b);
+        box(x - .25, roof + 3.45, z - 1, .95, .055, .055, 0xc0aa9b);
         for (let n = 0; n < levels; n++) {
             const y = n * 2 + 1;
             windowPerches[n]={};
@@ -447,13 +448,16 @@ function startDistrict() {
         return new T.Vector3(plate.position.x+offset,
             plate.position.y+plate.geometry.parameters.height/2+.06,plate.position.z-.11);
     }
+    const postTop = roofCableY + .06;
+    // The feet sit slightly forward of the bird group's origin.
+    const footOffsetZ = .23 * .46;
     const routes=[
-        [-.85,2.05,signPerch(arcadeSign,-.65),signPerch(courierSign,-1.9),new T.Vector3(-3.95,1.85,5)],
-        [-.12,1.72,windowPerches[6].ac,windowPerches[4].rail,signPerch(shopSign,-1.45)],
-        [1.05,2.04,signPerch(minibusSign,.30),signPerch(courierSign,.6),signPerch(shopSign,.35)],
-        [1.86,1.83,windowPerches[6].rail,windowPerches[4].ac,signPerch(shopSign,2.4)]
+        [new T.Vector3(-3.87,postTop,roofPostZ-footOffsetZ),signPerch(arcadeSign,-.65),signPerch(courierSign,-1.9),new T.Vector3(-3.95,1.85,5)],
+        [new T.Vector3(.50,18.9275,-1-footOffsetZ),windowPerches[6].ac,windowPerches[4].rail,signPerch(shopSign,-1.45)],
+        [new T.Vector3(3.87,postTop,roofPostZ-footOffsetZ),signPerch(minibusSign,.30),signPerch(courierSign,.6),signPerch(shopSign,.35)],
+        [new T.Vector3(3.98,16.125,.25),windowPerches[6].rail,windowPerches[4].ac,signPerch(shopSign,2.4)]
     ];
-    for(const [x,z,...perches] of routes){
+    for(const stops of routes){
         const bird=new T.Group();
         bird.scale.setScalar(.46);
         bird.add(animal(0,0,0,0xc19d94,0x716a68,true));
@@ -468,9 +472,14 @@ function startDistrict() {
             bird.add(shoulder);
             wings.push(shoulder);
         }
-        const stops=[new T.Vector3(x,16.14,z),...perches];
-        const paths=perches.map((perch,i)=>{
+        const paths=stops.slice(1).map((perch,i)=>{
             const start=stops[i];
+            if (i === 0) {
+                // Rise from each perch before turning out over the front of the roof.
+                return new T.CubicBezierCurve3(start,
+                    new T.Vector3(start.x, roofCableY + 6, start.z),
+                    new T.Vector3(perch.x, perch.y + .5, 8), perch);
+            }
             const front=Math.max(start.z,perch.z)+1.8;
             return new T.CubicBezierCurve3(start,new T.Vector3(start.x,start.y+1.8,front),
                 new T.Vector3(perch.x,perch.y+1.5,front),perch);
@@ -571,6 +580,10 @@ function startDistrict() {
             const lift=Math.sin(Math.PI*t);
             path.getPoint(t*t*(3-2*t),bird.position);
             bird.rotation.y=lift*Math.atan2(path.v3.x-path.v0.x,2);
+            if (i === 3 && leg === 0) {
+                const turn = T.MathUtils.smoothstep(t, 0, .3);
+                bird.rotation.y = T.MathUtils.lerp(Math.PI / 2, bird.rotation.y, turn);
+            }
             const spread=Math.min(1,5*lift);
             const angle=-1.30+spread*(1.48+.65*Math.sin(t*12*Math.PI+i));
             wings[0].rotation.z=-angle;
