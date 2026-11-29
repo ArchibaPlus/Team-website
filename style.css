@@ -28,6 +28,18 @@
 .has-world .tour-hint{display:block;position:fixed;left:50%;bottom:max(15px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:7px 14px;background:#171623d9;border:1px solid #605362;color:#f1d9bf;text-align:center;white-space:nowrap;font:12px/1.4 "Microsoft JhengHei",sans-serif;letter-spacing:.07em;pointer-events:none}
 .skyline{display:none;position:fixed;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(#3866e5 0%,#76b4f7 39%,#c6c2ed 67%,#f8c5d3 100%)}
 .has-world .skyline{display:block}
+.skyline::before{
+    content:"";
+    position:absolute;
+    top:calc(12dvh + var(--track-y,0dvh)*.025);
+    right:12%;
+    width:clamp(54px,8vmin,96px);
+    aspect-ratio:1;
+    background:url(assets/moon.png) center/contain no-repeat;
+    image-rendering:pixelated;
+    opacity:.6;
+}
+:root[data-theme="night"] .skyline::before{opacity:1}
 .skyline>*{position:absolute;left:0;right:0;background-repeat:repeat-x;image-rendering:pixelated}
 .skyline>*{top:calc(var(--start) + var(--track-y,0dvh)*var(--share));background-position:calc(50% + var(--track-x,0px)*var(--share)) top}
 .clouds{--start:2dvh;--share:.05;height:42%;background-image:url(assets/clouds.png);background-size:auto 100%}
