@@ -296,7 +296,7 @@
     cable([-4,12.6,3],[-2,10.3,3.55],[3.8,11.6,2.9]);
     cable([-4,6.5,3],[-.8,5.1,3.7],[4,6.3,2.83]);
     const panels=[];
-    function sign(title,x,y,z,w,h,ink,subtitle='',detail='') {
+    function sign(title,x,y,z,w,h,ink,subtitle='',detail='',mountZ=2.45) {
         const surface=document.createElement('canvas');
         surface.width=768;
         surface.height=Math.round(768*h/w);
@@ -337,8 +337,12 @@
             map.needsUpdate=true;
         }
         paint();
-        box(x,y,z-.14,w+.12,h+.12,.24,0x403742);
-        for (const dx of [-.32,.32]) box(x+w*dx,y,(z+2.45)/2,.11,.14,Math.max(.25,z-2.45),0x625763);
+        const casingDepth=.24;
+        const casingBack=z-.02-casingDepth;
+        box(x,y,casingBack+casingDepth/2,w+.12,h+.12,casingDepth,0x403742);
+        for (const dx of [-.32,.32]) {
+            box(x+w*dx,y,(mountZ+casingBack)/2,.11,.14,casingBack-mountZ,0x625763);
+        }
         // Feathered additive light spilling beyond the casing.
         const haloCanvas=document.createElement('canvas');
         haloCanvas.width=haloCanvas.height=64;
@@ -459,7 +463,7 @@
         lastDoveFrame=moving ? now : null;
         if(moving) schedule();
     }
-    sign('咕咕咕～',1.4,17.85,2,2,.6,'#ffeabf');
+    sign('咕咕咕～',1.4,17.85,2,2,.6,'#ffeabf','','',.65);
     for (const [i,c,p] of [[0,0xe99d56,0xffcc92],[1,0x414555,0xe9ddd0],[2,0xe2c7a4,0xa05f47]]){
         const x=-2.4+i*2.4;
         animal(x,.16,4.12,c,p);
