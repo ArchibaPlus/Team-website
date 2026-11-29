@@ -327,11 +327,34 @@ function startDistrict() {
         plate.position.set(x,y,z);
         scene.add(plate);
         const panel={open:false};
+        const W=surface.width,H=surface.height;
+        const size=Math.min(H*(subtitle ? .49 : .61),(W-64)/title.length);
+        const baseline=H*(subtitle ? .40 : .50);
+        const titleFont='900 '+size+'px "Microsoft JhengHei", sans-serif';
+        const glyphs=surface.cloneNode();
+        const pen=glyphs.getContext('2d');
+        pen.font=titleFont;pen.textAlign='center';pen.textBaseline='middle';
+        pen.fillStyle='white';pen.fillText(title,W/2,baseline);
+        const mask=new T.CanvasTexture(glyphs);
+        mask.colorSpace=T.SRGBColorSpace;
+        const letters=new T.Group();
+        const tint=new T.Color(ink);
+        const depth=w/W*size*.075;
+        for(let layer=1;layer<=4;layer++){
+            const face=layer===4;
+            const color=face ? tint.clone().lerp(new T.Color(0xffffff),.64) : tint.clone().multiplyScalar(.10+.09*layer);
+            const mesh=new T.Mesh(plate.geometry,new T.MeshBasicMaterial({map:mask,color,transparent:true,alphaTest:.04,fog:false}));
+            const offset=depth*layer/4;
+            mesh.position.set(-offset*.55,offset*.7,offset);
+            letters.add(mesh);
+        }
+        plate.add(letters);
         function paint() {
-            const W=surface.width,H=surface.height;
+            letters.visible=!panel.open;
             ctx.fillStyle='#191623';ctx.fillRect(0,0,W,H);
-            ctx.strokeStyle=ink;ctx.shadowColor=ink;ctx.shadowBlur=10;ctx.lineWidth=4;
+            ctx.strokeStyle=ink;ctx.shadowColor=ink;ctx.shadowBlur=16;ctx.lineWidth=6;
             ctx.strokeRect(11,11,W-22,H-22);
+            ctx.strokeStyle='#fff1e5';ctx.shadowBlur=0;ctx.lineWidth=2;ctx.strokeRect(11,11,W-22,H-22);
             ctx.strokeStyle='#766573';ctx.lineWidth=1;ctx.strokeRect(20,20,W-40,H-40);
             ctx.fillStyle=ink;ctx.textAlign='center';ctx.textBaseline='middle';
             if(panel.open){
@@ -344,9 +367,9 @@ function startDistrict() {
                 const rows=Math.ceil(chars.length/count);
                 for(let i=0;i<rows;i++)ctx.fillText(chars.slice(i*count,(i+1)*count).join(''),W/2,H/2+(i-(rows-1)/2)*font*1.27);
             }else{
-                const size=Math.min(H*(subtitle ? 0.49 : 0.61),(W-64)/title.length);
-                ctx.font='900 '+size+'px "Microsoft JhengHei", sans-serif';
-                ctx.shadowBlur=14;ctx.fillText(title,W/2,H*(subtitle ? 0.40 : 0.50));
+                ctx.font=titleFont;
+                ctx.shadowBlur=size*.24;ctx.fillText(title,W/2,baseline);
+                ctx.shadowBlur=size*.09;ctx.fillText(title,W/2,baseline);
                 if(subtitle){
                     ctx.shadowBlur=2;
                     ctx.font='bold '+Math.min(H*.164,(W-75)/subtitle.length)+'px Consolas, "Microsoft JhengHei", monospace';
@@ -371,7 +394,8 @@ function startDistrict() {
         wash.addColorStop(0,ink);wash.addColorStop(1,'transparent');
         brush.fillStyle=wash;brush.fillRect(0,0,64,64);
         const glow=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:new T.CanvasTexture(haloCanvas),blending:T.AdditiveBlending,transparent:true,opacity:.23,depthWrite:false}));
-        glow.position.set(x,y,z+.04);glow.scale.set(w*1.62,h*2.4,1);scene.add(glow);
+        glow.position.set(x,y,z-.012);glow.scale.set(w*1.9,h*2.9,1);scene.add(glow);
+        panel.glow=glow;
         plate.userData.showMessage=message=>{detail=message;panel.open=true;paint();schedule();};
         panel.paint=paint;panels.push(panel);
         if(detail){
@@ -877,6 +901,7 @@ function startDistrict() {
         ambient.color.setHex(night ? 0xa4bbfa : 0xe0eaff);
         ambient.groundColor.setHex(night ? 0x87718b : 0xab91ac);
         ambient.intensity = night ? .72 : 1.18;
+        for(const panel of panels)panel.glow.material.opacity=night ? .80 : .48;
         sun.color.setHex(night ? 0xb6caff : 0xffca98);
         sun.intensity = night ? .60 : 1.25;
         cabinGlass.emissiveIntensity=night ? .44 : .32;
