@@ -77,9 +77,27 @@
         box(x, 0.008, 5.25, 1.18, 0.21, 0.16, 0xbfafa0);
         box(x, 0.122, 3.9, 0.016, 0.005, 2.5, 0x847771);
     }
-    for (const z of [5.48, 5.69]) box(0, -0.113, z, 240, 0.01, 0.07, 0xe2ae52);
-    for (let x = -48; x <= 48; x += 3.4) box(x, -0.11, 8.1, 1.7, 0.012, 0.11, 0xd0c7b6);
-    for (let i = 0; i < 7; i++) box(-4.4, -0.11, 6.3 + i * 0.76, 1.5, 0.012, 0.36, 0xd9cbb4);
+    const crossingX = -4.4;
+    const crossingWidth = 1.5;
+    const markingClearance = crossingWidth / 2 + 0.25;
+    for (const z of [5.48, 5.69]) {
+        for (const [start, end] of [[-120, crossingX - markingClearance], [crossingX + markingClearance, 120]]) {
+            box((start + end) / 2, -0.113, z, end - start, 0.01, 0.07, 0xe2ae52);
+        }
+    }
+    for (let x = -48; x <= 48; x += 3.4) {
+        if (Math.abs(x - crossingX) > markingClearance + 0.85) {
+            box(x, -0.11, 8.1, 1.7, 0.012, 0.11, 0xd0c7b6);
+        }
+    }
+    const kerbStart = 5.25 + 0.16 / 2;
+    const kerbEnd = 15.25 - 0.18 / 2;
+    const stripeCount = 13;
+    const stripePitch = (kerbEnd - kerbStart) / stripeCount;
+    for (let i = 0; i < stripeCount; i++) {
+        box(crossingX, -0.11, kerbStart + (i + 0.5) * stripePitch,
+            crossingWidth, 0.012, stripePitch * 0.5, 0xd9cbb4);
+    }
 
     // Opposite kerb and paving carry the street through the bottom of tall screens.
     box(0, -0.04, 65.25, 260, 0.16, 100, 0x817778);
@@ -133,6 +151,18 @@
     const tyreGeometry = new T.CylinderGeometry(wheelRadius, wheelRadius, 0.09, 10);
     const hubMaterial = new T.MeshLambertMaterial({color: 0xb7af9d});
     const wheels = [];
+    function vehicleWheel(x, z, radius) {
+        const wheel = new T.Group();
+        wheel.position.set(x, radius, z);
+        wheel.scale.setScalar(radius / wheelRadius);
+        const tyre = new T.Mesh(tyreGeometry, wheelMaterial);
+        tyre.rotation.x = Math.PI / 2;
+        const hub = new T.Mesh(geometry, hubMaterial);
+        hub.scale.set(0.22, 0.085, 0.025);
+        hub.position.z = Math.sign(z) * 0.051;
+        wheel.add(tyre, hub);
+        return wheel;
+    }
     for (const side of [-1, 1]) {
         for (let i = 0; i < 6; i++) {
             const x = -1.10 + i * 0.435;
@@ -140,14 +170,7 @@
             busWindow(x, 0.585, side * 0.399, 0.36, 0.235, 0.023);
         }
         for (const x of [-0.89, 0.90]) {
-            const wheel = new T.Group();
-            wheel.position.set(x, wheelRadius, side * 0.385);
-            const tyre = new T.Mesh(tyreGeometry, wheelMaterial);
-            tyre.rotation.x = Math.PI / 2;
-            const hub = new T.Mesh(geometry, hubMaterial);
-            hub.scale.set(0.22, 0.085, 0.025);
-            hub.position.z = side * 0.051;
-            wheel.add(tyre, hub);
+            const wheel = vehicleWheel(x, side * .385, wheelRadius);
             bus.add(wheel);
             wheels.push(wheel);
         }
@@ -170,22 +193,86 @@
     }
     const beamMaterial=new T.MeshBasicMaterial({map:new T.CanvasTexture(beamMap),
         blending:T.AdditiveBlending,transparent:true,depthWrite:false});
-    const beamGeometry=new T.PlaneGeometry(3.2,1.15);
+    const beamGeometry=new T.PlaneGeometry(1,1);
+    function addHeadlight(vehicle, x, y, z, lensSize, beamLength, beamWidth) {
+        const lens = new T.Mesh(geometry, lensMaterial);
+        lens.position.set(x, y, z);
+        lens.scale.set(...lensSize);
+        const beam = new T.Mesh(beamGeometry, beamMaterial);
+        beam.rotation.x = -Math.PI / 2;
+        beam.scale.set(beamLength, beamWidth, 1);
+        beam.position.set(x + beamLength / 2, .035, z);
+        vehicle.add(lens, beam);
+    }
     for (const z of [-0.2, 0.2]) {
         busWindow(1.36, 0.96, z, 0.025, 0.27, 0.31);
         busWindow(1.36, 0.52, z, 0.025, 0.23, 0.31);
-        const lens=new T.Mesh(geometry,lensMaterial);
-        lens.position.set(1.37,.32,z);
-        lens.scale.set(.05,.105,.16);
-        bus.add(lens);
-        const beam=new T.Mesh(beamGeometry,beamMaterial);
-        beam.rotation.x=-Math.PI/2;
-        beam.position.set(1.37+1.6,.035,z);
-        bus.add(beam);
+        addHeadlight(bus, 1.37, .32, z, [.05, .105, .16], 3.2, 1.15);
     }
     busPart(1.36, 0.73, 0, 0.035, 0.13, 0.59, 0x463e3b);
     busPart(1.38, 0.73, 0, 0.015, 0.035, 0.35, 0xffcb74);
     busPart(1.36, 0.235, 0, 0.08, 0.055, 0.74, 0x534d50);
+
+    const taxi = new T.Group();
+    taxi.position.set(0, -0.12, 7.05);
+    taxi.rotation.y = Math.PI;
+    taxi.visible = false;
+    scene.add(taxi);
+    const taxiBlocks = [];
+    function taxiPart(x, y, z, w, h, d, color) {
+        taxiBlocks.push({x, y, z, w, h, d, color});
+    }
+    taxiPart(0, .22, 0, 1.64, .24, .59, 0xbb3538);
+    taxiPart(.55, .35, 0, .54, .05, .58, 0xcd4544);
+    taxiPart(-.66, .35, 0, .32, .05, .58, 0xbe393b);
+    const taxiBeamLength = 2.4;
+    for (const side of [-1, 1]) {
+        taxiPart(-.823, .27, side * .21, .02, .075, .13, 0xfa6251);
+        addHeadlight(taxi, .823, .27, side * .21, [.03, .075, .13], taxiBeamLength, .85);
+    }
+    for (const end of [-1, 1]) taxiPart(end * .81, .155, 0, .065, .07, .61, 0x36363a);
+    // Narrow the upper corners to give the saloon its sloping windscreens.
+    const glassGeometry = new T.BoxGeometry(1, .25, .55);
+    const corners = glassGeometry.attributes.position;
+    for (let i = 0; i < corners.count; i++) {
+        if (corners.getY(i) > 0) corners.setX(i, corners.getX(i) * .68 - .035);
+    }
+    glassGeometry.computeVertexNormals();
+    const taxiGlass = new T.Mesh(glassGeometry, new T.MeshLambertMaterial({color: 0x526975}));
+    taxiGlass.position.set(-.09, .465, 0);
+    taxi.add(taxiGlass);
+    taxiPart(-.125, .603, 0, .70, .035, .56, 0xd3d1c6);
+    taxiPart(-.13, .672, 0, .30, .105, .14, 0xffedcb);
+    const signCanvas = document.createElement('canvas');
+    signCanvas.width = 128;
+    signCanvas.height = 48;
+    const signBrush = signCanvas.getContext('2d');
+    signBrush.fillStyle = '#fff1d1';
+    signBrush.fillRect(0, 0, 128, 48);
+    signBrush.fillStyle = '#973431';
+    signBrush.font = 'bold 42px sans-serif';
+    signBrush.textAlign = 'center';
+    signBrush.fillText('TAXI', 64, 40);
+    const signMap = new T.CanvasTexture(signCanvas);
+    signMap.colorSpace = T.SRGBColorSpace;
+    const signFace = new T.MeshBasicMaterial({map: signMap});
+    const signPlane = new T.PlaneGeometry(.30, .105);
+    const taxiWheels = [];
+    const taxiWheelRadius = .12;
+    for (const side of [-1, 1]) {
+        const label = new T.Mesh(signPlane, signFace);
+        label.position.set(-.13, .672, side * .071);
+        label.rotation.y = side === 1 ? 0 : Math.PI;
+        taxi.add(label);
+        taxiPart(-.14, .465, side * .277, .026, .25, .014, 0xcac7ba);
+        taxiPart(0, .195, side * .296, 1.56, .022, .012, 0x493d40);
+        for (const x of [-.53, .54]) {
+            const wheel = vehicleWheel(x, side * .294, taxiWheelRadius);
+            taxi.add(wheel);
+            taxiWheels.push(wheel);
+        }
+    }
+    taxi.add(batchBlocks(taxiBlocks));
     box(-3.95, 0.84, 5.0, 0.055, 1.45, 0.055, 0x665d5a);
     box(-3.95, 1.68, 5.0, 0.34, 0.34, 0.08, 0xab413f);
     box(-3.95, 1.69, 5.05, 0.25, 0.09, 0.02, 0xf0d6aa);
@@ -406,26 +493,42 @@
 
     const roofAnchor = new T.Vector3();
     const streetAnchor = new T.Vector3();
-    let lastBusFrame=null;
+    let lastTrafficFrame=null;
+    let taxiDelay=2+Math.random()*4;
     const laneOrigin=new T.Vector3(), laneUnit=new T.Vector3();
-    function updateBus(progress){
-        if(reducedMotion.matches) bus.position.x=parkedX;
+    function updateTraffic(progress){
+        if(reducedMotion.matches) {
+            bus.position.x=parkedX;
+            taxi.visible=false;
+        }
         if(textMode || document.hidden || reducedMotion.matches || progress<.45){
-            lastBusFrame=null;
+            lastTrafficFrame=null;
             return;
         }
         const now=performance.now();
-        if(lastBusFrame!==null){
-            const distance=1.55*Math.min(.1,(now-lastBusFrame)/1000);
-            bus.position.x+=distance;
-            for(const wheel of wheels) wheel.rotation.z-=distance/wheelRadius;
-        }
-        lastBusFrame=now;
+        const elapsed=lastTrafficFrame===null ? 0 : Math.min(.1,(now-lastTrafficFrame)/1000);
+        const busDistance=1.55*elapsed;
+        bus.position.x+=busDistance;
+        for(const wheel of wheels) wheel.rotation.z-=busDistance/wheelRadius;
+        lastTrafficFrame=now;
         laneOrigin.set(0,bus.position.y,bus.position.z).project(camera);
         laneUnit.set(1,bus.position.y,bus.position.z).project(camera);
         const screenStep=laneUnit.x-laneOrigin.x;
         if(laneOrigin.x+bus.position.x*screenStep>1+2*screenStep){
             bus.position.x=(-1-laneOrigin.x)/screenStep-5;
+        }
+        laneOrigin.set(0,taxi.position.y,taxi.position.z).project(camera);
+        if(taxi.visible){
+            const distance=4.5*elapsed;
+            taxi.position.x-=distance;
+            for(const wheel of taxiWheels) wheel.rotation.z-=distance/taxiWheelRadius;
+            if(laneOrigin.x+taxi.position.x*screenStep < -1-screenStep){
+                taxi.visible=false;
+                taxiDelay=3+Math.random()*8;
+            }
+        } else if((taxiDelay-=elapsed)<=0){
+            taxi.position.x=(1-laneOrigin.x)/screenStep+1+taxiBeamLength;
+            taxi.visible=true;
         }
         schedule();
     }
@@ -468,7 +571,7 @@
         streetAnchor.set(street[1], street[2], 2.7).project(camera);
         style.setProperty('--street-track-y', `${-streetAnchor.y * 50}dvh`);
         updateDoves(progress);
-        updateBus(progress);
+        updateTraffic(progress);
         updateFlight();
         renderer.render(scene,camera);
         document.body.classList.toggle('has-world', !textMode);
