@@ -1,13 +1,19 @@
 /* A single continuous miniature. All heights are in storeys of 2 world units. */
-(() => {
-    if (!window.THREE) return;
+function showWorldFallback() {
+    document.body.classList.remove('has-world');
+    document.documentElement.classList.remove('world-loading');
+    document.querySelector('#reading-mode').hidden = true;
+}
+
+function startDistrict() {
+    if (!window.THREE) return showWorldFallback();
     const T = window.THREE;
     const canvas = document.querySelector('#district');
     let renderer;
     try {
         renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
     } catch {
-        return; // The illustrated floors and their accessible controls still work.
+        return showWorldFallback();
     }
 
     const scene = new T.Scene();
@@ -448,7 +454,7 @@
             let rustle=0;
             for(let n=0;n<flap.length;n++){
                 rustle=.83*rustle+.17*(Math.random()*2-1);
-                flap[n]=rustle*.42*Math.sin(Math.PI*n/flap.length)**2;
+                flap[n]=rustle*.25*Math.sin(Math.PI*n/flap.length)**2;
             }
             cooSound=birdAudio.createBuffer(1,Math.ceil(rate*1.05),rate);
             const call=cooSound.getChannelData(0);
@@ -623,7 +629,7 @@
         }
         schedule();
     }
-    let queued=false;
+    let queued=false, firstFrame=true;
     function draw(){
         queued=false;
         const maxScroll=Math.max(1,document.documentElement.scrollHeight-innerHeight);
@@ -666,8 +672,27 @@
         updateFlight();
         renderer.render(scene,camera);
         document.body.classList.toggle('has-world', !textMode);
+        if (firstFrame && !textMode && !renderer.getContext().isContextLost()) {
+            firstFrame=false;
+            modeButton.hidden=false;
+            document.documentElement.classList.remove('world-loading');
+        }
     }
-    function schedule(){if(!queued){queued=true;requestAnimationFrame(draw);}}
+    let startupFailed=false;
+    function schedule(){
+        if(queued || startupFailed) return;
+        queued=true;
+        requestAnimationFrame(firstFrame ? drawFirstFrame : draw);
+    }
+    function drawFirstFrame(){
+        try {
+            draw();
+        } catch (error) {
+            startupFailed=true;
+            showWorldFallback();
+            console.error(error);
+        }
+    }
     function resize(){
         const scale=Math.min(1,900/innerWidth);
         renderer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale),false);
@@ -811,7 +836,6 @@
     document.addEventListener('visibilitychange',syncFlight);
     syncFlight();
     const modeButton=document.querySelector('#reading-mode');
-    modeButton.hidden=false;
     modeButton.addEventListener('click',()=>{
         textMode=!textMode;
         syncFlight();
@@ -823,6 +847,7 @@
     });
     canvas.addEventListener('webglcontextlost',event=>{
         event.preventDefault();textMode=true;modeButton.hidden=true;
+        document.documentElement.classList.remove('world-loading');
         syncFlight();
         document.body.classList.remove('has-world');
     });
@@ -849,6 +874,14 @@
         schedule();
     }
     document.addEventListener('themechange', updateLighting);
+    document.body.classList.add('has-world');
     updateLighting();
     resize();
-})();
+}
+
+try {
+    startDistrict();
+} catch (error) {
+    showWorldFallback();
+    console.error(error);
+}

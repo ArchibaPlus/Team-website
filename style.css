@@ -9,6 +9,18 @@
 .rooftop-dove img:nth-child(even){transform:translateY(2px) scaleX(-1)}
 .rooftop-dove figcaption{color:var(--cream);background:#252532;border:1px solid #a79b89;padding:3px 7px;font-size:12px;transform:translateY(-12px)}
 @media(max-width:700px){.rooftop-dove{top:14%;right:20%}.rooftop-dove img{width:26px}}
+.world-loader{display:none}
+.world-loading .world-loader{
+    position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:16px;
+    background:var(--ink);color:var(--amber);font-size:14px;letter-spacing:.12em
+}
+.world-loading body>:is(header,main,.tour-hint){visibility:hidden}
+.world-loader span{
+    width:28px;height:28px;border:3px solid #63525d;border-top-color:var(--amber);
+    animation:world-load-spin .8s steps(8) infinite
+}
+@keyframes world-load-spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.world-loader span{animation:none}}
 #district{position:fixed;inset:0;width:100%;height:100%;visibility:hidden;image-rendering:pixelated}
 .has-world #district{visibility:visible}
 .has-world main,.has-world .scene{pointer-events:none}
