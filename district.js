@@ -97,13 +97,37 @@
     bus.position.set(parkedX, -0.12, 12.7);
     scene.add(bus);
     const busBlocks = [];
+    const cabinWindows = [];
+    // Each window reveals the same ceiling tube, interrupted by the bus pillars.
+    const litPane=document.createElement('canvas');
+    litPane.width=64;
+    litPane.height=32;
+    const paneBrush=litPane.getContext('2d');
+    const lightFalloff=paneBrush.createLinearGradient(0,0,0,32);
+    lightFalloff.addColorStop(0,'#ffedc9');
+    lightFalloff.addColorStop(.30,'#fff2d7');
+    lightFalloff.addColorStop(1,'#dfc49f');
+    paneBrush.fillStyle=lightFalloff;
+    paneBrush.fillRect(0,0,64,32);
+    paneBrush.shadowColor='rgba(255,238,207,.25)';
+    paneBrush.shadowBlur=3;
+    paneBrush.fillStyle='#f6e7cb';
+    paneBrush.fillRect(3,4,58,2);
+    const cabinLightMap=new T.CanvasTexture(litPane);
+    cabinLightMap.colorSpace=T.SRGBColorSpace;
+    const cabinGlass=new T.MeshLambertMaterial({emissive:0xffffff,emissiveMap:cabinLightMap});
+    function busWindow(x,y,z,w,h,d){
+        cabinWindows.push({x,y,z,w,h,d,color:0xb3a99a});
+    }
     function busPart(x, y, z, w, h, d, color) {
         busBlocks.push({x,y,z,w,h,d,color});
     }
     busPart(0, 0.012, 0, 2.63, 0.014, 0.83, 0x393b45);
-    busPart(0, 0.48, 0, 2.7, 0.55, 0.79, 0xb9433e);
-    busPart(0, 0.90, 0, 2.7, 0.58, 0.79, 0xf0dbab);
-    busPart(0, 1.21, 0, 2.6, 0.09, 0.78, 0xe6d0a4);
+    // Stack the panels edge to edge so their side faces do not flicker.
+    busPart(0, 0.47, 0, 2.7, 0.53, 0.79, 0xae3835);
+    busPart(0, 0.95, 0, 2.7, 0.43, 0.79, 0xf0dbab);
+    busPart(0, 1.19, 0, 2.67, 0.05, 0.78, 0xe5cfa6);
+    busPart(0, 1.235, 0, 2.57, 0.04, 0.73, 0xddc69b);
     const wheelMaterial = new T.MeshLambertMaterial({color: 0x292a32});
     const wheelRadius = 0.205;
     const tyreGeometry = new T.CylinderGeometry(wheelRadius, wheelRadius, 0.09, 10);
@@ -112,8 +136,8 @@
     for (const side of [-1, 1]) {
         for (let i = 0; i < 6; i++) {
             const x = -1.10 + i * 0.435;
-            busPart(x, 0.97, side * 0.399, 0.35, 0.28, 0.023, 0x425968);
-            busPart(x, 0.58, side * 0.399, 0.35, 0.23, 0.023, 0x526976);
+            busWindow(x, 0.96, side * 0.399, 0.36, 0.29, 0.023);
+            busWindow(x, 0.585, side * 0.399, 0.36, 0.235, 0.023);
         }
         for (const x of [-0.89, 0.90]) {
             const wheel = new T.Group();
@@ -148,8 +172,8 @@
         blending:T.AdditiveBlending,transparent:true,depthWrite:false});
     const beamGeometry=new T.PlaneGeometry(3.2,1.15);
     for (const z of [-0.2, 0.2]) {
-        busPart(1.36, 0.96, z, 0.025, 0.27, 0.31, 0x415867);
-        busPart(1.36, 0.52, z, 0.025, 0.23, 0.31, 0x415867);
+        busWindow(1.36, 0.96, z, 0.025, 0.27, 0.31);
+        busWindow(1.36, 0.52, z, 0.025, 0.23, 0.31);
         const lens=new T.Mesh(geometry,lensMaterial);
         lens.position.set(1.37,.32,z);
         lens.scale.set(.05,.105,.16);
@@ -161,6 +185,7 @@
     }
     busPart(1.36, 0.73, 0, 0.035, 0.13, 0.59, 0x463e3b);
     busPart(1.38, 0.73, 0, 0.015, 0.035, 0.35, 0xffcb74);
+    busPart(1.36, 0.235, 0, 0.08, 0.055, 0.74, 0x534d50);
     box(-3.95, 0.84, 5.0, 0.055, 1.45, 0.055, 0x665d5a);
     box(-3.95, 1.68, 5.0, 0.34, 0.34, 0.08, 0xab413f);
     box(-3.95, 1.69, 5.05, 0.25, 0.09, 0.02, 0xf0d6aa);
@@ -359,8 +384,8 @@
         hit.position.set(x,.93,4.12);hit.userData.activate=badge.userData.activate;hits.push(hit);scene.add(hit);
     }
 
-    function batchBlocks(parts){
-        const mesh=new T.InstancedMesh(geometry,new T.MeshLambertMaterial(),parts.length);
+    function batchBlocks(parts,material=new T.MeshLambertMaterial()){
+        const mesh=new T.InstancedMesh(geometry,material,parts.length);
         const transform=new T.Object3D();
         parts.forEach(({x,y,z,w,h,d,color},i)=>{
             transform.position.set(x,y,z); transform.scale.set(w,h,d); transform.updateMatrix();
@@ -369,7 +394,7 @@
         return mesh;
     }
     scene.add(batchBlocks(blocks));
-    bus.add(batchBlocks(busBlocks));
+    bus.add(batchBlocks(busBlocks),batchBlocks(cabinWindows,cabinGlass));
     const ray=new T.Raycaster();
     function pick(event){
         const pos=new T.Vector2(event.clientX/innerWidth*2-1,1-event.clientY/innerHeight*2);
@@ -620,6 +645,7 @@
         ambient.intensity = night ? .72 : 1.18;
         sun.color.setHex(night ? 0xb6caff : 0xffca98);
         sun.intensity = night ? .60 : 1.25;
+        cabinGlass.emissiveIntensity=night ? .44 : .32;
         beamMaterial.opacity=night ? .90 : .32;
         flightAmbient.copy(ambient);
         flightSun.copy(sun);
