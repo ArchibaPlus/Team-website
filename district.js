@@ -32,6 +32,7 @@
         blocks.push({ x, y, z, w, h, d, color });
     }
     const windowColors = [0xffc776, 0xef995c, 0x90c1ad, 0x536269, 0x383e48];
+    const windowPerches=[];
     function tower(x, z, width, depth, levels, color) {
         const roof = levels * 2;
         const face = z + depth / 2;
@@ -45,6 +46,7 @@
         for (const dy of [2.9, 3.45]) box(x, roof + dy, z - 1, 1.45, 0.055, 0.055, 0xc0aa9b);
         for (let n = 0; n < levels; n++) {
             const y = n * 2 + 1;
+            windowPerches[n]={};
             box(x, y - 0.85, z, width + 0.17, 0.14, depth + 0.18, 0x827777);
             for (let wx = x - width / 2 + 0.87; wx < x + width / 2 - 0.45; wx += 1.63) {
                 box(wx, y, face, 1.21, 1.15, 0.14, 0x333846);
@@ -52,10 +54,12 @@
                 box(wx, y, face + 0.16, 0.07, 1, 0.07, 0x534d52);
                 if (random() < 0.48) {
                     box(wx + 0.18, y - 0.61, face + 0.24, 0.88, 0.38, 0.49, 0xb1a99b);
+                    windowPerches[n].ac=new T.Vector3(wx+.18,y-.61+.19,face+.34);
                     for (let k = 0; k < 3; k++) box(wx + 0.19, y - 0.71 + k * 0.09, face + 0.5, 0.63, 0.035, 0.02, 0x656767);
                 } else {
                     box(wx, y - 0.55, face + 0.28, 1.45, 0.15, 0.65, 0x927b74);
                     box(wx, y - 0.14, face + 0.57, 1.42, 0.07, 0.07, 0x756863);
+                    windowPerches[n].rail=new T.Vector3(wx,y-.14+.035,face+.57);
                     for (const dx of [-0.59, 0, 0.59]) box(wx+dx,y-0.34,face+0.57,0.05,0.43,0.05,0x73675f);
                 }
             }
@@ -248,14 +252,17 @@
     const gameInfo=[...document.querySelectorAll('.games details')].map(el=>el.querySelector('p').textContent);
     const crewInfo=[...document.querySelectorAll('.cats details')].map(el=>el.querySelector('p').textContent);
     sign('天台工作室',0,15.12,3.28,7.25,2.05,'#ffaf6a','PIXELFORGE  /  獨立遊戲團隊',teamText);
-    sign('電子遊戲',-3.38,11.98,3.72,3.1,1.1,'#ff619e','ARCADE  ·  3F');
-    sign('末班小巴',-.98,9.95,3.55,5.28,1.92,'#ff6c80','夜遊冒險  /  撳牌睇介紹',gameInfo[0]);
-    sign('天台送信仔',1.12,6.95,3.62,5.4,1.95,'#69f4dc','像素解謎  /  撳牌睇介紹',gameInfo[1]);
+    const arcadeSign=sign('電子遊戲',-3.38,11.98,3.72,3.1,1.1,'#ff619e','ARCADE  ·  3F');
+    const minibusSign=sign('末班小巴',-.98,9.95,3.55,5.28,1.92,'#ff6c80','夜遊冒險  /  撳牌睇介紹',gameInfo[0]);
+    const courierSign=sign('天台送信仔',1.12,6.95,3.62,5.4,1.95,'#69f4dc','像素解謎  /  撳牌睇介紹',gameInfo[1]);
     const shopSign=sign('地下貓檔',0,2.2,4.12,6.9,1.4,'#ffbf71','G/F  ·  撳貓認識成員');
 
     function animal(x,y,z,color,patch,isBird=false) {
-        const size=isBird?0.85:1;
-        function part(dx,dy,dz,w,h,d,c){box(x+dx*size,y+dy*size,z+dz*size,w*size,h*size,d*size,c);}
+        const pieces=[];
+        function part(dx,dy,dz,w,h,d,color){
+            if(isBird) pieces.push({x:dx,y:dy,z:dz,w,h,d,color});
+            else box(x+dx,y+dy,z+dz,w,h,d,color);
+        }
         part(0,.49,0,.71,.79,.69,color);
         part(0,.99,.22,.72,.59,.58,color);
         for (const side of [-1,1]){
@@ -267,6 +274,7 @@
             part(0,.78,.21,.73,.19,.53,0x3c3845);
             for(const side of [-1,1])for(const dz of [0,.2,.36])part(side*.37,.8,dz,.03,.07,.06,0xf8e5db);
             part(0,.36,-.56,.42,.16,.65,0x84736c);
+            return batchBlocks(pieces);
         } else {
             for(const side of [-1,1])part(side*.25,1.34,.18,.2,.25,.31,color);
             part(.42,.54,-.25,.21,.82,.23,patch);
@@ -274,7 +282,71 @@
             part(0,.9,.53,.09,.07,.05,0xd99589);
         }
     }
-    animal(1,16.14,2,0xc19d94,0x716a68,true);
+    const doves=[];
+    const wingMaterial=new T.MeshLambertMaterial({color:0x84736c});
+    function signPerch(plate,offset){
+        return new T.Vector3(plate.position.x+offset,
+            plate.position.y+plate.geometry.parameters.height/2+.06,plate.position.z-.11);
+    }
+    const routes=[
+        [-.85,2.05,signPerch(arcadeSign,-.65),signPerch(courierSign,-1.9),new T.Vector3(-3.95,1.85,5)],
+        [-.12,1.72,windowPerches[6].ac,windowPerches[4].rail,signPerch(shopSign,-1.45)],
+        [1.05,2.04,signPerch(minibusSign,.30),signPerch(courierSign,.6),signPerch(shopSign,.35)],
+        [1.86,1.83,windowPerches[6].rail,windowPerches[4].ac,signPerch(shopSign,2.4)]
+    ];
+    for(const [x,z,...perches] of routes){
+        const bird=new T.Group();
+        bird.scale.setScalar(.46);
+        bird.add(animal(0,0,0,0xc19d94,0x716a68,true));
+        const wings=[];
+        for(const side of [-1,1]){
+            const shoulder=new T.Group();
+            shoulder.position.set(side*.28,.65,-.04);
+            const feathers=new T.Mesh(geometry,wingMaterial);
+            feathers.position.x=side*.35;
+            feathers.scale.set(.70,.11,.54);
+            shoulder.add(feathers);
+            bird.add(shoulder);
+            wings.push(shoulder);
+        }
+        const stops=[new T.Vector3(x,16.14,z),...perches];
+        const paths=perches.map((perch,i)=>{
+            const start=stops[i];
+            const front=Math.max(start.z,perch.z)+1.8;
+            return new T.CubicBezierCurve3(start,new T.Vector3(start.x,start.y+1.8,front),
+                new T.Vector3(perch.x,perch.y+1.5,front),perch);
+        });
+        scene.add(bird);
+        doves.push({bird,wings,paths,phase:0});
+    }
+    let lastDoveFrame=null;
+    function updateDoves(progress){
+        const now=performance.now();
+        const dt=lastDoveFrame===null ? 0 : Math.min(.08,(now-lastDoveFrame)/1000);
+        let moving=false;
+        doves.forEach((dove,i)=>{
+            const {bird,wings,paths}=dove;
+            const stagger=i*.025;
+            const target=progress>=.69+stagger ? 3 : progress>=.34+stagger ? 2 : progress>=.035+stagger ? 1 : 0;
+            const delta=target-dove.phase;
+            if(reducedMotion.matches) dove.phase=target;
+            else if(!textMode && !document.hidden)
+                dove.phase+=Math.sign(delta)*Math.min(Math.abs(delta),dt/(1.8+i*.12));
+            const leg=Math.min(Math.floor(dove.phase),paths.length-1);
+            const path=paths[leg];
+            const t=dove.phase-leg;
+            const lift=Math.sin(Math.PI*t);
+            path.getPoint(t*t*(3-2*t),bird.position);
+            bird.rotation.y=lift*Math.atan2(path.v3.x-path.v0.x,2);
+            const spread=Math.min(1,5*lift);
+            const angle=-1.30+spread*(1.48+.65*Math.sin(t*12*Math.PI+i));
+            wings[0].rotation.z=-angle;
+            wings[1].rotation.z=angle;
+            if(t!==target && !textMode && !document.hidden) moving=true;
+        });
+        lastDoveFrame=moving ? now : null;
+        if(moving) schedule();
+    }
     sign('咕咕咕～',1.4,17.85,2,2,.6,'#ffeabf');
     for (const [i,c,p] of [[0,0xe99d56,0xffcc92],[1,0x414555,0xe9ddd0],[2,0xe2c7a4,0xa05f47]]){
         const x=-2.4+i*2.4;
@@ -370,6 +442,7 @@
         const street = stops[stops.length - 1];
         streetAnchor.set(street[1], street[2], 2.7).project(camera);
         style.setProperty('--street-track-y', `${-streetAnchor.y * 50}dvh`);
+        updateDoves(progress);
         updateBus(progress);
         updateFlight();
         renderer.render(scene,camera);
