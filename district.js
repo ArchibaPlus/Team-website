@@ -435,16 +435,90 @@
         scene.add(bird);
         doves.push({bird,wings,paths,phase:0});
     }
-    let lastDoveFrame=null;
+    let birdAudio, flapSound, cooSound;
+    function enableBirdAudio(){
+        const Audio=window.AudioContext || window.webkitAudioContext;
+        if(!Audio) return;
+        if(!birdAudio){
+            birdAudio=new Audio();
+            birdAudio.addEventListener('statechange',schedule);
+            const rate=birdAudio.sampleRate;
+            flapSound=birdAudio.createBuffer(1,Math.ceil(rate*.14),rate);
+            const flap=flapSound.getChannelData(0);
+            let rustle=0;
+            for(let n=0;n<flap.length;n++){
+                rustle=.83*rustle+.17*(Math.random()*2-1);
+                flap[n]=rustle*.42*Math.sin(Math.PI*n/flap.length)**2;
+            }
+            cooSound=birdAudio.createBuffer(1,Math.ceil(rate*1.05),rate);
+            const call=cooSound.getChannelData(0);
+            for(const [start,length,pitch] of [[0,.22,475],[.28,.35,540],[.72,.29,450]]){
+                let phase=0;
+                for(let n=0;n<rate*length;n++){
+                    const t=n/(rate*length);
+                    phase+=2*Math.PI*(pitch+27*Math.sin(Math.PI*t)-42*t)/rate;
+                    call[Math.round(start*rate)+n]=.11*Math.sin(Math.PI*t)**1.5*
+                        (Math.sin(phase)+.12*Math.sin(2*phase));
+                }
+            }
+        }
+        if(birdAudio.state==='suspended') birdAudio.resume().catch(()=>{});
+        schedule();
+    }
+    window.addEventListener('pointerup',enableBirdAudio);
+    window.addEventListener('keydown',enableBirdAudio);
+    window.addEventListener('touchend',enableBirdAudio,{passive:true});
+    let previousScrollY=scrollY;
+    function enableOnDescent(){
+        if(scrollY>previousScrollY && !textMode && !document.hidden && !reducedMotion.matches){
+            window.removeEventListener('scroll',enableOnDescent);
+            enableBirdAudio();
+        }
+        previousScrollY=scrollY;
+    }
+    window.addEventListener('scroll',enableOnDescent,{passive:true});
+    function playBirdSound(buffer){
+        if(birdAudio?.state!=='running') return;
+        const source=birdAudio.createBufferSource();
+        source.buffer=buffer;
+        source.connect(birdAudio.destination);
+        source.start();
+    }
+    let lastDoveFrame=null, lastFlap=-Infinity, flockFlying=false;
+    let perchTimer=null, perchCallDue=false;
+    function resetPerchCall(){
+        clearTimeout(perchTimer);
+        perchTimer=null;
+        perchCallDue=false;
+    }
+    function updatePerchCall(moving){
+        if(moving || textMode || document.hidden || reducedMotion.matches || birdAudio?.state!=='running'){
+            resetPerchCall();
+            return;
+        }
+        if(perchCallDue){
+            playBirdSound(cooSound);
+            perchCallDue=false;
+        }
+        if(perchTimer===null){
+            perchTimer=setTimeout(()=>{
+                perchTimer=null;
+                perchCallDue=true;
+                schedule();
+            },5000+Math.random()*9000);
+        }
+    }
     function updateDoves(progress){
         const now=performance.now();
         const dt=lastDoveFrame===null ? 0 : Math.min(.08,(now-lastDoveFrame)/1000);
-        let moving=false;
+        let moving=false, beat=false;
         doves.forEach((dove,i)=>{
             const {bird,wings,paths}=dove;
             const stagger=i*.025;
-            const target=progress>=.69+stagger ? 3 : progress>=.34+stagger ? 2 : progress>=.035+stagger ? 1 : 0;
-            const delta=target-dove.phase;
+            const airborne=i===0 ? progress>0 : progress>=.035+stagger;
+            const target=progress>=.69+stagger ? 3 : progress>=.34+stagger ? 2 : airborne ? 1 : 0;
+            const previous=dove.phase;
+            const delta=target-previous;
             if(reducedMotion.matches) dove.phase=target;
             else if(!textMode && !document.hidden)
                 dove.phase+=Math.sign(delta)*Math.min(Math.abs(delta),dt/(1.8+i*.12));
@@ -458,8 +532,21 @@
             const angle=-1.30+spread*(1.48+.65*Math.sin(t*12*Math.PI+i));
             wings[0].rotation.z=-angle;
             wings[1].rotation.z=angle;
-            if(t!==target && !textMode && !document.hidden) moving=true;
+            if(dove.phase!==target && !textMode && !document.hidden){
+                moving=true;
+                const stroke=phase=>Math.floor(phase*6+i/(2*Math.PI));
+                if(stroke(previous)!==stroke(dove.phase)) beat=true;
+            }
         });
+        if(!textMode && !document.hidden && !reducedMotion.matches){
+            if(moving && birdAudio?.state==='running' && (!flockFlying || lastFlap===-Infinity || beat) && now-lastFlap>115){
+                playBirdSound(flapSound);
+                lastFlap=now;
+            }
+            if(flockFlying && !moving) playBirdSound(cooSound);
+        }
+        flockFlying=moving;
+        updatePerchCall(moving);
         lastDoveFrame=moving ? now : null;
         if(moving) schedule();
     }
@@ -711,6 +798,7 @@
     }
     function syncFlight(){
         if(textMode || document.hidden || reducedMotion.matches){
+            resetPerchCall();
             clearTimeout(flightTimer);
             flightTimer=null;
             flight=null;
