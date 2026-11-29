@@ -30,6 +30,7 @@
 .skyline>*{position:absolute;left:0;right:0;background-repeat:repeat-x;image-rendering:pixelated}
 .skyline>*{top:calc(var(--start) + var(--track-y,0dvh)*var(--share));background-position:calc(50% + var(--track-x,0px)*var(--share)) top}
 .clouds{--start:2dvh;--share:.05;height:42%;background-image:url(assets/clouds.png);background-size:auto 100%}
+.flight-layer{--share:.025;width:clamp(110px,15vw,220px);height:auto}
 .distant-roofs{
     bottom:0;
     /* The rooftop travels at most 14.33 units across a view at least 8.7

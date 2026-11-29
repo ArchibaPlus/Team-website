@@ -305,6 +305,7 @@
         const street = stops[stops.length - 1];
         streetAnchor.set(street[1], street[2], 2.7).project(camera);
         style.setProperty('--street-track-y', `${-streetAnchor.y * 50}dvh`);
+        updateFlight();
         renderer.render(scene,camera);
         document.body.classList.toggle('has-world', !textMode);
     }
@@ -315,10 +316,146 @@
         schedule();
     }
     let textMode=false;
+    const airliner = new T.Group();
+    // Composite the model into the sky, behind both illustrated roof layers.
+    const flightLayer=document.querySelector('.flight-layer');
+    const flightBrush=flightLayer.getContext('2d');
+    const flightScene=new T.Scene();
+    const flightCamera=new T.OrthographicCamera(-3.3,3.3,1.65,-1.65,.1,20);
+    flightCamera.position.z=8;
+    const flightAmbient=ambient.clone(), flightSun=sun.clone();
+    flightScene.add(airliner,flightAmbient,flightSun);
+    const savedViewport=new T.Vector4();
+    let repaintPlane=true;
+    function paintPlane(){
+        // Use the district's renderer before its normal draw to share one WebGL context.
+        const width=Math.min(flightLayer.width,canvas.width,2*canvas.height);
+        const height=Math.floor(width/2);
+        if(height<1) return;
+        renderer.getViewport(savedViewport);
+        renderer.setViewport(0,0,width,height);
+        renderer.render(flightScene,flightCamera);
+        flightBrush.clearRect(0,0,flightLayer.width,flightLayer.height);
+        flightBrush.drawImage(canvas,0,canvas.height-height,width,height,0,0,flightLayer.width,flightLayer.height);
+        renderer.setViewport(savedViewport);
+        repaintPlane=false;
+    }
+    function finish(color) {
+        return new T.MeshLambertMaterial({color, flatShading:true});
+    }
+    const ivory = finish(0xf6f1e2), green = finish(0x09694e), metal = finish(0x919dad);
+    const glass = finish(0x293b48);
+    function part(shape, material, x, y, z) {
+        const mesh = new T.Mesh(shape, material);
+        mesh.position.set(x,y,z);
+        airliner.add(mesh);
+        return mesh;
+    }
+    // Eight-sided cross sections taper towards the nose and tail. Raised
+    // forward sections form the upper deck above the green window stripe.
+    const rings = [[-3,.035,.12],[-2.5,.22,.08],[-1.65,.36,0],
+        [.55,.38,0],[.96,.38,.13],[1.95,.36,.14],[2.34,.29,.06],[2.7,.16,0],[2.82,.025,0]];
+    const skin = new T.BufferGeometry(), vertices = [];
+    function rim([x,r,h], angle) {
+        const y = Math.sin(angle);
+        return [x, r*y + Math.max(0,y)*h, r*Math.cos(angle)];
+    }
+    for(let i=1;i<rings.length;i++){
+        for(let face=0;face<8;face++){
+            const a=face*Math.PI/4, b=(face+1)*Math.PI/4;
+            const p=rim(rings[i-1],a), q=rim(rings[i],a);
+            const r=rim(rings[i],b), t=rim(rings[i-1],b);
+            skin.addGroup(vertices.length/3,6,face===7 || face===4 ? 1 : face>=5 ? 2 : 0);
+            vertices.push(...p,...q,...r,...p,...r,...t);
+        }
+    }
+    skin.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+    skin.computeVertexNormals();
+    part(skin,[ivory,green,metal],0,0,0);
+    function fin(points, thickness, material) {
+        const outline=new T.Shape();
+        points.forEach(([x,y],i)=>i ? outline.lineTo(x,y) : outline.moveTo(x,y));
+        outline.closePath();
+        return part(new T.ExtrudeGeometry(outline,{depth:thickness,bevelEnabled:false}),material,0,0,0);
+    }
+    const tail=fin([[-2.7,.12],[-2.88,1.12],[-2.62,1.12],[-1.65,.15]],.09,green);
+    tail.position.z=-.045;
+    const stripe=fin([[-2.80,.67],[-2.78,.56],[-2.20,.56],[-2.31,.67]],.10,ivory);
+    stripe.position.z=-.05;
+    const engineShape=new T.CylinderGeometry(.145,.155,.65,8);
+    const intake=new T.CircleGeometry(.109,8);
+    function lamp(x,y,z,color,radius) {
+        return part(new T.OctahedronGeometry(radius),new T.MeshBasicMaterial({color,fog:false}),x,y,z);
+    }
+    for(const side of [-1,1]){
+        const wing=fin([[.68,.15],[-.98,2.57],[-1.26,2.57],[-.52,.15]],.075,metal);
+        wing.rotation.x=side*Math.PI/2;
+        const stabilizer=fin([[-2.12,.1],[-2.77,1.13],[-2.99,1.13],[-2.68,.1]],.055,metal);
+        stabilizer.rotation.x=wing.rotation.x;
+        stabilizer.position.y=.15;
+        for(const [x,z] of [[.06,1.05],[-.50,1.86]]){
+            part(engineShape,metal,x,-.16,side*z).rotation.z=-Math.PI/2;
+            part(intake,glass,x+.326,-.16,side*z).rotation.y=Math.PI/2;
+        }
+        const cockpit=part(new T.BoxGeometry(.30,.09,.08),glass,2.12,.225,side*.255);
+        cockpit.rotation.y=side*.20;
+        lamp(-1.10,.03,side*2.57,side===1?0x49ff97:0xff413b,.104);
+    }
+    lamp(-2.9,.13,0,0xfff5d5,.09);
+    const beacon=lamp(.65,.415,0,0xff4935,.10);
+    const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+    let flight=null, flightTimer=null;
+    function fly(firstPass){
+        const delay=firstPass?1000+Math.random()*2000:12000+Math.random()*26000;
+        flightTimer=setTimeout(()=>{
+            flightTimer=null;
+            flight={start:performance.now(),duration:12000+Math.random()*6000,
+                direction:Math.random()<.5?1:-1,height:23+Math.random()*12};
+            airliner.rotation.set(0,flight.direction===1 ? -.22 : Math.PI+.22,0);
+            airliner.rotateX(.27);
+            flightLayer.style.setProperty('--start',flight.height+'dvh');
+            repaintPlane=true;
+            schedule();
+        },delay);
+    }
+    function updateFlight(){
+        flightLayer.hidden=!flight;
+        if(!flight) return;
+        const elapsed=performance.now()-flight.start;
+        const progress=elapsed/flight.duration;
+        if(progress>=1){
+            flightLayer.hidden=true;
+            flight=null;
+            fly(false);
+            return;
+        }
+        const t=flight.direction===1 ? progress : 1-progress;
+        flightLayer.style.transform=`translate(calc(${100*t}vw - ${100*(1-t)}%), -50%)`;
+        const flash=elapsed%1500<200;
+        if(repaintPlane || beacon.visible!==flash){
+            beacon.visible=flash;
+            paintPlane();
+        }
+        schedule();
+    }
+    function syncFlight(){
+        if(textMode || document.hidden || reducedMotion.matches){
+            clearTimeout(flightTimer);
+            flightTimer=null;
+            flight=null;
+            schedule();
+        }else if(!flight && flightTimer===null){
+            fly(true);
+        }
+    }
+    reducedMotion.addEventListener('change',syncFlight);
+    document.addEventListener('visibilitychange',syncFlight);
+    syncFlight();
     const modeButton=document.querySelector('#reading-mode');
     modeButton.hidden=false;
     modeButton.addEventListener('click',()=>{
         textMode=!textMode;
+        syncFlight();
         const progress=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);
         document.body.classList.toggle('has-world',!textMode);
         modeButton.textContent=textMode?'返唐樓':'文字版';
@@ -327,10 +464,12 @@
     });
     canvas.addEventListener('webglcontextlost',event=>{
         event.preventDefault();textMode=true;modeButton.hidden=true;
+        syncFlight();
         document.body.classList.remove('has-world');
     });
     canvas.addEventListener('webglcontextrestored',()=>{
         textMode=false;modeButton.hidden=false;modeButton.textContent='文字版';resize();
+        syncFlight();
     });
     window.addEventListener('scroll',schedule,{passive:true});
     window.addEventListener('resize',resize);
@@ -342,6 +481,9 @@
         ambient.intensity = night ? .72 : 1.18;
         sun.color.setHex(night ? 0xb6caff : 0xffca98);
         sun.intensity = night ? .60 : 1.25;
+        flightAmbient.copy(ambient);
+        flightSun.copy(sun);
+        repaintPlane=true;
         scene.fog.color.setHex(night ? 0x17192e : 0x28263d);
         schedule();
     }
